@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Notifications - friendly{% endblock %}
+{% block content %}
+<div style="background:#f8395a; min-height:100vh; padding:96px 16px 80px;">
+<div class="container" style="max-width:640px;">
+  <div style="background:#f1fff3;border:1.5px solid #f8395a;border-radius:16px;overflow:hidden;">
+    <div style="padding:20px;border-bottom:1.5px solid #f8395a;display:flex;align-items:center;gap:10px;">
+      <h4 style="margin:0;color:#f8395a;font-weight:800;"><i class="fas fa-bell me-2"></i>Notifications</h4>
+      <span style="margin-left:auto;background:#f8395a;color:#f1fff3;padding:4px 10px;border-radius:999px;font-weight:700;font-size:.8rem;">{{ notifications|length }}</span>
+    </div>
+    {% if notifications %}
+      {% for n in notifications %}
+      <div style="display:flex;gap:12px;padding:16px;border-bottom:1px solid rgba(248,57,90,.15);{% if not n.is_read %}background:#fff;{% endif %}">
+        <div style="width:36px;height:36px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 36px;">{{ n.actor.username[0].upper() }}</div>
+        <div style="flex:1;">
+          <div style="color:#f8395a;font-weight:500;font-size:.95rem;">
+            {% if n.type == 'like' %}<strong>{{ n.actor.username }}</strong> liked your post
+            {% elif n.type == 'comment' %}<strong>{{ n.actor.username }}</strong> commented on your post
+            {% elif n.type == 'follow' %}<strong>{{ n.actor.username }}</strong> started following you
+            {% else %}{{ n.message }}{% endif %}
+          </div>
+          <div style="font-size:.82rem;color:rgba(248,57,90,.6);">{{ n.timestamp.strftime('%b %d, %H:%M') }}</div>
+          {% if n.post_id %}<a href="{{ url_for('view_post', post_id=n.post_id) }}" style="font-size:.85rem;color:#f8395a;font-weight:700;">View post →</a>{% endif %}
+        </div>
+        {% if not n.is_read %}<span style="width:8px;height:8px;border-radius:50%;background:#f8395a;flex:0 0 8px;margin-top:8px;"></span>{% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center;padding:64px;color:#f8395a;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;"><i class="fas fa-bell-slash"></i></div>
+        <h5 style="font-weight:800;">No notifications</h5>
+        <p style="opacity:.7;">Likes, comments and follows will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}

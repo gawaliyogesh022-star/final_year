@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} - friendly{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="container" style="max-width:960px;">
+        <!-- Profile Header -->
+        <div class="profile-card">
+            <div class="profile-avatar-wrap">
+                <img src="{{ url_for('uploaded_file', filename='profiles/' + user.profile_pic) }}"
+                     alt="{{ user.username }}" class="profile-avatar-img"
+                     onerror="this.src='/static/img/default-avatar.png'">
+            </div>
+            <div class="profile-main">
+                <div class="profile-top">
+                    <h2 class="profile-name">{{ user.username }}</h2>
+                    <div class="profile-actions">
+                        {% if user == current_user %}
+                        <a href="{{ url_for('edit_profile') }}" class="btn btn-primary btn-sm"><i class="fas fa-sliders me-2"></i>Configure</a>
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="fas fa-shield-halved"></i></button>
+                        {% else %}
+                            {% if is_following %}
+                            <button class="btn btn-outline-primary btn-sm" onclick="unfollowUser('{{ user.username }}', this)"><i class="fas fa-user-check me-2"></i>Following</button>
+                            {% else %}
+                            <button class="btn btn-primary btn-sm" onclick="followUser('{{ user.username }}', this)"><i class="fas fa-plus me-2"></i>Follow</button>
+                            {% endif %}
+                            {% if is_following or user.is_following(current_user) %}
+                            <a href="{{ url_for('chat', username=user.username) }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-comment-dots"></i> Message</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat"><strong>{{ user.posts_count() }}</strong><span>Signals</span></div>
+                    <div class="stat" data-bs-toggle="modal" data-bs-target="#followersModal" style="cursor:pointer;"><strong>{{ user.followers_count() }}</strong><span>Followers</span></div>
+                    <div class="stat" data-bs-toggle="modal" data-bs-target="#followingModal" style="cursor:pointer;"><strong>{{ user.following_count() }}</strong><span>Following</span></div>
+                </div>
+
+                {% if user.bio %}
+                <div class="profile-bio">{{ user.bio | replace('\n', '<br>') | safe }}</div>
+                {% else %}
+                {% if user == current_user %}<p class="profile-bio empty-bio">Add a bio to tell people about yourself.</p>{% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-wrap">
+            <ul class="nav profile-tabs" id="profileTabs">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#postsTab"><i class="fas fa-th me-2"></i>Posts</a></li>
+                {% if user == current_user %}
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#savedTab"><i class="fas fa-bookmark me-2"></i>Saved</a></li>
+                {% endif %}
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#taggedTab"><i class="fas fa-tag me-2"></i>Tagged</a></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="postsTab">
+                    {% if posts %}
+                    <div class="posts-grid">
+                        {% for post in posts %}
+                        <div class="post-grid-item" onclick="openPostModal('{{ post.id }}')">
+                            {% if post.image_filename.lower().endswith(('.mp4', '.mov', '.avi')) %}
+                            <div class="post-video-badge"><i class="fas fa-play"></i></div>
+                            <video class="grid-media"><source src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}" type="video/mp4"></video>
+                            {% else %}
+                            <img src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}" alt="Post" class="grid-media">
+                            {% endif %}
+                            <div class="post-overlay"><div class="overlay-stats"><span><i class="fas fa-heart me-1"></i>{{ post.likes_count() }}</span><span><i class="fas fa-comment me-1"></i>{{ post.comments_count() }}</span></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-camera"></i></div>
+                        <h3>No posts yet</h3>
+                        <p>{% if user == current_user %}Share your first moment — it will appear here.{% else %}This person hasn't posted yet.{% endif %}</p>
+                        {% if user == current_user %}<a href="{{ url_for('upload_post') }}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Create post</a>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% if user == current_user %}
+                <div class="tab-pane fade" id="savedTab">
+                    <div class="empty-state"><div class="empty-icon"><i class="fas fa-bookmark"></i></div><h3>Saved</h3><p>Posts you save will appear here.</p></div>
+                </div>
+                {% endif %}
+                <div class="tab-pane fade" id="taggedTab">
+                    <div class="empty-state"><div class="empty-icon"><i class="fas fa-tag"></i></div><h3>Tagged</h3><p>Photos you're tagged in will appear here.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Followers Modal -->
+<div class="modal fade" id="followersModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Followers</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="text-center py-4" style="color:#f8395a;"><i class="fas fa-users fs-2 mb-2"></i><p class="small">Follower list coming soon</p></div></div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="followingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Following</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><div class="text-center py-4" style="color:#f8395a;"><i class="fas fa-user-friends fs-2 mb-2"></i><p class="small">Following list coming soon</p></div></div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-container{ padding:96px 16px 80px; background:#f8395a; min-height:100vh; }
+.profile-card{
+    display:flex; gap:32px; align-items:center;
+    background:#f1fff3; border:1.5px solid #f8395a; border-radius:16px;
+    padding:32px; box-shadow:0 8px 24px rgba(0,0,0,.15);
+}
+.profile-avatar-wrap{ flex:0 0 120px; }
+.profile-avatar-img{
+    width:120px; height:120px; border-radius:50%; object-fit:cover;
+    border:3px solid #f8395a; background:#fff; display:block;
+}
+.profile-main{ flex:1; min-width:0; }
+.profile-top{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.profile-name{ font-size:1.6rem; font-weight:800; color:#f8395a !important; margin:0; }
+.profile-actions{ display:flex; gap:8px; align-items:center; }
+.profile-actions .btn{ border-radius:8px; font-weight:700; padding:6px 16px; }
+.profile-actions .btn-primary{ background:#f8395a !important; border-color:#f8395a !important; color:#f1fff3 !important; }
+.profile-actions .btn-outline-primary{ background:#fff !important; border:1.5px solid #f8395a !important; color:#f8395a !important; }
+.profile-stats{ display:flex; gap:32px; margin-bottom:16px; }
+.profile-stats .stat{ text-align:center; }
+.profile-stats .stat strong{ display:block; font-size:1.25rem; font-weight:800; color:#f8395a; line-height:1; }
+.profile-stats .stat span{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#f8395a; opacity:.8; }
+.profile-bio{ color:#f8395a; font-weight:500; line-height:1.5; margin:0; }
+.profile-bio.empty-bio{ opacity:.6; font-style:italic; }
+.tabs-wrap{ margin-top:32px; }
+.profile-tabs{ display:flex; gap:24px; justify-content:center; border-bottom:1.5px solid rgba(248,57,90,.2); margin-bottom:24px; }
+.profile-tabs .nav-link{
+    background:none !important; border:none !important; border-bottom:3px solid transparent !important;
+    color:#f1fff3 !important; font-weight:700; font-size:.9rem; padding:12px 4px; opacity:.85;
+}
+.profile-tabs .nav-link.active{ color:#f1fff3 !important; border-bottom-color:#f1fff3 !important; opacity:1; }
+.profile-tabs .nav-link i{ opacity:.9; }
+.posts-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.post-grid-item{ position:relative; aspect-ratio:1; overflow:hidden; border-radius:12px; border:1.5px solid #f8395a; cursor:pointer; background:#fff; }
+.grid-media{ width:100%; height:100%; object-fit:cover; display:block; }
+.post-video-badge{ position:absolute; top:8px; right:8px; background:rgba(248,57,90,.9); color:#f1fff3; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; z-index:2; }
+.post-overlay{ position:absolute; inset:0; background:rgba(248,57,90,.55); display:flex; align-items:center; justify-content:center; opacity:0; transition:.18s; }
+.post-grid-item:hover .post-overlay{ opacity:1; }
+.overlay-stats{ display:flex; gap:16px; color:#f1fff3; font-weight:700; }
+.empty-state{
+    text-align:center; padding:64px 24px; background:#f1fff3; border:1.5px solid #f8395a; border-radius:16px;
+}
+.empty-icon{ width:64px; height:64px; border-radius:50%; background:#f8395a; color:#f1fff3; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:24px; }
+.empty-state h3{ color:#f8395a; font-weight:800; margin-bottom:8px; }
+.empty-state p{ color:#f8395a; opacity:.75; max-width:400px; margin:0 auto 16px; font-weight:500; }
+@media(max-width:768px){
+    .profile-card{ flex-direction:column; text-align:center; padding:24px; }
+    .profile-top{ justify-content:center; }
+    .profile-stats{ justify-content:center; }
+    .posts-grid{ grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:480px){ .posts-grid{ grid-template-columns:1fr; } }
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openPostModal(postId){ window.location.href = '/post/' + postId; }
+    function followUser(username, btn){
+        fetch(`/api/follow/${username}`, { method: 'POST' }).then(res => res.json()).then(data => { if (data.success) location.reload(); });
+    }
+    function unfollowUser(username, btn){
+        fetch(`/api/follow/${username}`, { method: 'POST' }).then(res => res.json()).then(data => { if (data.success) location.reload(); });
+    }
+    // Load followers/following modals with real data
+    document.addEventListener('DOMContentLoaded', function(){
+        const username = "{{ user.username }}";
+        function loadList(type){
+            const url = type === 'followers' ? `/api/users/${username}/followers` : `/api/users/${username}/following`;
+            const container = document.querySelector(type === 'followers' ? '.followers-list' : '.following-list');
+            if(!container) return;
+            fetch(url).then(r=>r.json()).then(list=>{
+                if(!list.length){
+                    container.innerHTML = '<div class="text-center py-4" style="color:#f8395a;">No ' + type + ' yet</div>';
+                    return;
+                }
+                container.innerHTML = list.map(u=>`
+                    <a href="/profile/${u.username}" style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #f8395a;border-radius:10px;margin-bottom:8px;text-decoration:none;background:#fff;">
+                        <div style="width:36px;height:36px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;font-weight:800;">${u.username[0].toUpperCase()}</div>
+                        <div style="flex:1;"><div style="font-weight:800;color:#f8395a;">${u.username}</div><div style="font-size:.82rem;color:rgba(248,57,90,.7);">${u.bio}</div></div>
+                        <span style="font-size:.82rem;color:#f8395a;font-weight:700;">${u.posts_count} posts</span>
+                    </a>
+                `).join('');
+            }).catch(()=>{ container.innerHTML='<div style="color:#f8395a;text-align:center;">Failed to load</div>'; });
+        }
+        document.getElementById('followersModal')?.addEventListener('show.bs.modal', ()=> loadList('followers'));
+        document.getElementById('followingModal')?.addEventListener('show.bs.modal', ()=> loadList('following'));
+        // Make hashtags in bio clickable
+        document.querySelectorAll('.profile-bio').forEach(el=>{
+            el.innerHTML = el.innerHTML.replace(/#(\w+)/g, '<a href="/hashtag/$1" style="color:#f8395a;font-weight:800;text-decoration:none;">#$1</a>');
+        });
+    });
+</script>
+{% endblock %}

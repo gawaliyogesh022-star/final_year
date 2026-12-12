@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Search - friendly{% endblock %}
+{% block content %}
+<div style="background:#f8395a; min-height:100vh; padding:96px 16px 80px;">
+<div class="container" style="max-width:960px;">
+  <form method="GET" action="/search" style="background:#f1fff3;border:1.5px solid #f8395a;border-radius:999px;padding:6px;display:flex;gap:8px;margin-bottom:24px;">
+    <input name="q" value="{{ q }}" placeholder="Search users or captions..." style="flex:1;border:none;background:transparent;padding:12px 16px;color:#f8395a;font-weight:600;outline:none;">
+    <button class="btn" style="background:#f8395a;color:#f1fff3;border-radius:999px;padding:10px 24px;font-weight:700;">Search</button>
+  </form>
+
+  {% if q %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <h5 style="color:#f1fff3;font-weight:800;margin-bottom:12px;">Users ({{ users|length }})</h5>
+        {% for u in users %}
+        <a href="{{ url_for('profile', username=u.username) }}" style="display:flex;align-items:center;gap:12px;background:#f1fff3;border:1.5px solid #f8395a;border-radius:12px;padding:12px;margin-bottom:10px;text-decoration:none;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;font-weight:800;">{{ u.username[0].upper() }}</div>
+          <div><div style="font-weight:800;color:#f8395a;">{{ u.username }}</div><div style="font-size:.82rem;color:rgba(248,57,90,.7);">{{ u.bio[:60] if u.bio else '' }}</div></div>
+        </a>
+        {% else %}
+        <div style="background:#f1fff3;border:1.5px solid #f8395a;border-radius:12px;padding:24px;text-align:center;color:#f8395a;">No users found</div>
+        {% endfor %}
+      </div>
+      <div>
+        <h5 style="color:#f1fff3;font-weight:800;margin-bottom:12px;">Posts ({{ posts|length }})</h5>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          {% for p in posts %}
+          <a href="{{ url_for('view_post', post_id=p.id) }}" style="border:1.5px solid #f8395a;border-radius:12px;overflow:hidden;background:#f1fff3;display:block;">
+            <img src="{{ url_for('uploaded_file', filename='posts/' + p.image_filename) }}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;">
+          </a>
+          {% else %}
+          <div style="grid-column:1/-1;background:#f1fff3;border:1.5px solid #f8395a;border-radius:12px;padding:24px;text-align:center;color:#f8395a;">No posts found</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div style="text-align:center;padding:64px;background:#f1fff3;border:1.5px solid #f8395a;border-radius:16px;color:#f8395a;">
+      <h4 style="font-weight:800;">Search friendly</h4>
+      <p style="opacity:.7;">Find people and posts by username or caption.</p>
+    </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

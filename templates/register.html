@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Create account • friendly{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/instagram_theme.css') }}">{% endblock %}
+{% block content %}
+<div class="insta-body-modern">
+  <div class="insta-layout">
+    <div class="auth-showcase">
+      <span class="auth-eyebrow">Get started</span>
+      <h2>Create your account.</h2>
+      <p class="auth-sub">Join in under a minute. Share posts, follow people, and message with confidence.</p>
+      <ul class="auth-points">
+        <li><span class="check">✓</span><div>Free forever<span>No ads. No paid tiers. No surprises.</span></div></li>
+        <li><span class="check">✓</span><div>Safe from day one<span>Protection runs automatically on every post and message.</span></div></li>
+        <li><span class="check">✓</span><div>Yours to control<span>Edit, delete or export anything, anytime.</span></div></li>
+      </ul>
+
+      <div class="project-card">
+        <div class="proj-label">What you'll be using</div>
+        <h3>AI-Based Intelligent Phishing URL Detection and Website Risk Analysis System</h3>
+        <p>A social feed with a security layer: Flask + RandomForest scans every shared link for phishing patterns, assigns a website risk level, and shows <em>why</em> it was flagged.</p>
+        <div class="proj-stats">
+          <div><strong>PhiUSIIL</strong><span>Dataset</span></div>
+          <div><strong>URL</strong><span>Lexical AI</span></div>
+          <div><strong>Live</strong><span>Risk Analysis</span></div>
+        </div>
+      </div>
+
+      <div class="auth-trust">
+        <div class="avatars"><span>A</span><span>M</span><span>R</span></div>
+        <div>12,000+ members already sharing</div>
+      </div>
+    </div>
+    <div class="auth-side">
+      <div class="register-card">
+        <div class="insta-card">
+          <div class="logo-section" style="text-align:left;">
+            <div class="insta-logo">friendly.</div>
+            <div class="auth-title">Sign up</div>
+            <div class="auth-desc">Create your account to get started.</div>
+          </div>
+          <div class="form-section">
+            <form method="POST" class="needs-validation" novalidate>
+              {{ form.hidden_tag() }}
+              <div class="mb-2">{{ form.username(class="form-control insta-form-control", placeholder="Username") }}
+                {% if form.username.errors %}<div class="text-danger small mt-1">{% for e in form.username.errors %}{{ e }}{% endfor %}</div>{% endif %}</div>
+              <div class="mb-2">{{ form.email(class="form-control insta-form-control", placeholder="Email address") }}
+                {% if form.email.errors %}<div class="text-danger small mt-1">{% for e in form.email.errors %}{{ e }}{% endfor %}</div>{% endif %}</div>
+              <div class="mb-2">{{ form.password(class="form-control insta-form-control", placeholder="Password (8+ characters)", id="password") }}
+                {% if form.password.errors %}<div class="text-danger small mt-1">{% for e in form.password.errors %}{{ e }}{% endfor %}</div>{% endif %}</div>
+              <div class="progress mb-3" style="height:4px;background:#f1fff3;"><div class="progress-bar" role="progressbar" style="width:0%;background:#f8395a;"></div></div>
+              <button type="submit" class="btn-insta w-100">Create account</button>
+              <p class="mt-3 mb-0" style="font-size:.82rem;color:#f8395a;">By signing up you agree to our Terms and Privacy Policy.</p>
+            </form>
+          </div>
+        </div>
+        <div class="insta-card" style="padding:18px;"><p class="signup-text">Already have an account? <a href="{{ url_for('login') }}" class="signup-link">Log in</a></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('password').addEventListener('input', function(){
+  const p=this.value; const bar=document.querySelector('.progress-bar'); let s=0;
+  if(p.length>=8)s+=25; if(/[a-z]/.test(p))s+=25; if(/[A-Z]/.test(p))s+=25; if(/[0-9]/.test(p))s+=25;
+  bar.style.width=s+'%';
+});
+</script>
+{% endblock %}

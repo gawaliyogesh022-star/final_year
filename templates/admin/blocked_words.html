@@ -1,0 +1,121 @@
+{% extends "admin/base.html" %}
+{% block title %}Blocked Words{% endblock %}
+{% block page_title %}Blocked Words{% endblock %}
+{% block page_subtitle %}Manage spam, profanity and threat keywords for phishing & content scanning.{% endblock %}
+{% block toolbar %}
+<button class="btn btn-sm" style="background:#f8395a;color:#f1fff3;border:1.5px solid #f8395a;font-weight:700;border-radius:8px;" data-bs-toggle="modal" data-bs-target="#addWordModal"><i class="fas fa-plus me-2"></i>Add word</button>
+{% endblock %}
+{% block content %}
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="admin-card text-center"><div class="stat-value">{{ blocked_words|length }}</div><div class="stat-label">Total blocked words</div></div></div>
+  <div class="col-md-3"><div class="admin-card text-center"><div class="stat-value">{{ blocked_words|selectattr('is_active')|list|length }}</div><div class="stat-label">Active words</div></div></div>
+  <div class="col-md-3"><div class="admin-card text-center"><div class="stat-value">{{ blocked_words|rejectattr('is_active')|list|length }}</div><div class="stat-label">Inactive words</div></div></div>
+  <div class="col-md-3"><div class="admin-card text-center"><div class="stat-value">{{ blocked_words|selectattr('category','equalto','custom')|list|length }}</div><div class="stat-label">Custom words</div></div></div>
+</div>
+
+<div class="admin-card">
+  <div class="row g-2 mb-3">
+    <div class="col-md-6"><input type="text" id="searchWords" class="form-control" placeholder="Search blocked words..." style="border:1.5px solid #f8395a;background:#fff;color:#f8395a;"></div>
+    <div class="col-md-3"><select id="categoryFilter" class="form-select" style="border:1.5px solid #f8395a;"><option value="">All Categories</option><option value="profanity">Profanity</option><option value="hate_speech">Hate Speech</option><option value="threats">Threats</option><option value="custom">Custom</option></select></div>
+    <div class="col-md-3"><select id="statusFilter" class="form-select" style="border:1.5px solid #f8395a;"><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle" id="blockedWordsTable" style="border:1.5px solid #f8395a; border-radius:10px; overflow:hidden;">
+      <thead style="background:#f8395a;color:#f1fff3;">
+        <tr>
+          <th style="color:#f1fff3;border:none;">Word</th>
+          <th style="color:#f1fff3;border:none;">Category</th>
+          <th style="color:#f1fff3;border:none;">Severity</th>
+          <th style="color:#f1fff3;border:none;">Status</th>
+          <th style="color:#f1fff3;border:none;">Added By</th>
+          <th style="color:#f1fff3;border:none;">Date Added</th>
+          <th style="color:#f1fff3;border:none;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for word in blocked_words %}
+        <tr data-word-id="{{ word.id }}" data-category="{{ word.category }}" data-status="{{ 'active' if word.is_active else 'inactive' }}" style="background:{% if loop.index0 %2 ==0 %}#fff{% else %}#f1fff3{% endif %};">
+          <td><span style="background:#f8395a;color:#f1fff3;padding:4px 8px;border-radius:6px;font-weight:700;font-size:.85rem;">{{ word.word }}</span></td>
+          <td><span style="background:#fff;border:1.5px solid #f8395a;color:#f8395a;padding:3px 8px;border-radius:999px;font-weight:700;font-size:.75rem;">{{ word.category }}</span></td>
+          <td>{% if word.severity >=1.5 %}<span style="background:#f8395a;color:#f1fff3;padding:3px 8px;border-radius:6px;font-weight:700;">{{ word.severity }}</span>{% elif word.severity >=1.0 %}<span style="background:#fff;border:1.5px solid #f8395a;color:#f8395a;padding:3px 8px;border-radius:6px;font-weight:700;">{{ word.severity }}</span>{% else %}<span style="background:#f1fff3;border:1px solid #f8395a;color:#f8395a;padding:3px 8px;border-radius:6px;font-weight:700;">{{ word.severity }}</span>{% endif %}</td>
+          <td>{% if word.is_active %}<span style="background:#f8395a;color:#f1fff3;padding:4px 8px;border-radius:999px;font-weight:700;font-size:.75rem;">Active</span>{% else %}<span style="background:#fff;border:1.5px solid #f8395a;color:#f8395a;padding:4px 8px;border-radius:999px;font-weight:700;font-size:.75rem;">Inactive</span>{% endif %}</td>
+          <td style="color:#f8395a;font-weight:700;">{{ word.added_by }}</td>
+          <td style="color:#f8395a;font-weight:600;font-size:.85rem;">{{ word.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <div class="btn-group">
+              <button class="btn btn-sm toggle-word-btn" data-word-id="{{ word.id }}" title="{{ 'Deactivate' if word.is_active else 'Activate' }}" style="border:1.5px solid #f8395a;color:#f8395a;background:#fff;font-weight:700;"><i class="fas fa-{{ 'pause' if word.is_active else 'play' }}"></i></button>
+              <button class="btn btn-sm delete-word-btn" data-word-id="{{ word.id }}" data-word="{{ word.word }}" title="Delete" style="border:1.5px solid #f8395a;color:#f1fff3;background:#f8395a;font-weight:700;"><i class="fas fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not blocked_words %}<div style="text-align:center;padding:24px;color:#f8395a;font-weight:600;">No blocked words yet — add one above.</div>{% endif %}
+  </div>
+</div>
+
+<!-- Add Word Modal -->
+<div class="modal fade" id="addWordModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border:1.5px solid #f8395a;">
+      <div class="modal-header" style="border-bottom:1.5px solid #f8395a;"><h5 class="modal-title" style="color:#f8395a;font-weight:800;">Add Blocked Word</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="addWordForm">
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label" style="color:#f8395a;font-weight:700;">Word / Phrase</label><input type="text" class="form-control" id="wordInput" required placeholder="Enter word to block" style="border:1.5px solid #f8395a;"></div>
+          <div class="mb-3"><label class="form-label" style="color:#f8395a;font-weight:700;">Category</label><select class="form-select" id="categorySelect" style="border:1.5px solid #f8395a;"><option value="custom">Custom</option><option value="profanity">Profanity</option><option value="hate_speech">Hate Speech</option><option value="threats">Threats</option><option value="harassment">Harassment</option><option value="spam">Spam</option></select></div>
+          <div class="mb-3"><label class="form-label" style="color:#f8395a;font-weight:700;">Severity (0.1 - 2.0)</label><input type="number" class="form-control" id="severityInput" min="0.1" max="2.0" step="0.1" value="1.0" style="border:1.5px solid #f8395a;"></div>
+        </div>
+        <div class="modal-footer" style="border-top:1.5px solid #f8395a;"><button type="button" class="btn" style="border:1.5px solid #f8395a;color:#f8395a;background:#fff;font-weight:700;" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn" style="background:#f8395a;color:#f1fff3;font-weight:700;">Add Word</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const searchInput=document.getElementById('searchWords');
+  const categoryFilter=document.getElementById('categoryFilter');
+  const statusFilter=document.getElementById('statusFilter');
+  const rows=document.querySelectorAll('#blockedWordsTable tbody tr');
+  function filterTable(){
+    const q=(searchInput.value||'').toLowerCase();
+    const cat=categoryFilter.value;
+    const st=statusFilter.value;
+    rows.forEach(r=>{
+      const word=r.querySelector('td:first-child').textContent.toLowerCase();
+      const c=r.dataset.category;
+      const s=r.dataset.status;
+      const ok = word.includes(q) && (!cat||c===cat) && (!st||s===st);
+      r.style.display= ok? '' : 'none';
+    });
+  }
+  searchInput?.addEventListener('input',filterTable);
+  categoryFilter?.addEventListener('change',filterTable);
+  statusFilter?.addEventListener('change',filterTable);
+  document.getElementById('addWordForm')?.addEventListener('submit',function(e){
+    e.preventDefault();
+    const word=document.getElementById('wordInput').value.trim();
+    const category=document.getElementById('categorySelect').value;
+    const severity=parseFloat(document.getElementById('severityInput').value);
+    fetch('/admin/add-blocked-word',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({word,category,severity})})
+    .then(r=>r.json()).then(d=>{ if(d.success){ alert(d.message); location.reload(); } else alert('Error: '+d.error); });
+  });
+  document.querySelectorAll('.toggle-word-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      fetch(`/admin/toggle-blocked-word/${this.dataset.wordId}`,{method:'POST'}).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); else alert(d.error); });
+    });
+  });
+  document.querySelectorAll('.delete-word-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      if(confirm(`Delete "${this.dataset.word}"?`)){
+        fetch(`/admin/delete-blocked-word/${this.dataset.wordId}`,{method:'POST'}).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); else alert(d.error); });
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

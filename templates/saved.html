@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Saved - friendly{% endblock %}
+{% block content %}
+<div style="background:#f8395a; min-height:100vh; padding:96px 16px 80px;">
+<div class="container" style="max-width:960px;">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+    <h2 style="color:#f1fff3;font-weight:800;margin:0;"><i class="fas fa-bookmark me-2"></i>Saved</h2>
+    <span style="background:#f1fff3;color:#f8395a;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.9rem;">{{ posts|length }} posts</span>
+  </div>
+  {% if posts %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+    {% for post in posts %}
+    <a href="{{ url_for('view_post', post_id=post.id) }}" style="text-decoration:none;">
+      <div style="background:#f1fff3;border:1.5px solid #f8395a;border-radius:12px;overflow:hidden;">
+        {% if post.image_filename.lower().endswith(('.mp4','.mov','.avi')) %}
+        <video style="width:100%;height:220px;object-fit:cover;"><source src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}"></video>
+        {% else %}
+        <img src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}" style="width:100%;height:220px;object-fit:cover;display:block;">
+        {% endif %}
+        <div style="padding:10px;">
+          <div style="font-weight:700;color:#f8395a;font-size:.9rem;">{{ post.author.username }}</div>
+          <div style="font-size:.85rem;color:#f8395a;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ post.caption or 'No caption' }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:64px;background:#f1fff3;border:1.5px solid #f8395a;border-radius:16px;">
+    <div style="width:64px;height:64px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px;"><i class="fas fa-bookmark"></i></div>
+    <h3 style="color:#f8395a;font-weight:800;">No saved posts</h3>
+    <p style="color:#f8395a;opacity:.7;">Tap the bookmark icon on any post to save it here.</p>
+    <a href="{{ url_for('explore') }}" class="btn" style="background:#f8395a;color:#f1fff3;font-weight:700;border-radius:999px;padding:10px 24px;">Explore posts</a>
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

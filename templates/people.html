@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Discover People - friendly{% endblock %}
+
+{% block content %}
+<div class="people-container px-3">
+    <div class="container" style="max-width:1120px;">
+        <!-- Page Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-12">
+                <div class="people-header">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div>
+                            <div class="eyebrow">Community directory</div>
+                            <h2 class="people-title">Discover people</h2>
+                            <p class="people-sub mb-0">Find members to follow. Newest and most relevant first.</p>
+                        </div>
+                        <div class="header-stats">
+                            <span class="count-badge">{{ users.total }} member{{ 's' if users.total != 1 else '' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-12">
+                <div class="search-section">
+                    <form method="GET" class="search-form">
+                        <div class="search-bar">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="form-control search-input" name="search"
+                                value="{{ search_query }}" placeholder="Search by username… (Ctrl+K)"
+                                autocomplete="off">
+                            {% if search_query %}
+                            <a href="{{ url_for('people') }}" class="search-clear" title="Clear search"><i class="fas fa-times"></i></a>
+                            {% endif %}
+                            <button class="search-btn" type="submit">Search</button>
+                        </div>
+                    </form>
+                    {% if search_query %}
+                    <div class="search-info mt-3 text-center">
+                        <small>
+                            Results for "<span class="fw-bold">{{ search_query }}</span>"
+                            <a href="{{ url_for('people') }}" class="ms-3 text-decoration-none small fw-bold reset-link">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Grid -->
+        <div class="row justify-content-center">
+            <div class="col-12">
+                {% if users.items %}
+                <div class="people-grid">
+                    {% for user in users.items %}
+                    <div class="person-card" data-user-id="{{ user.id }}">
+                        <div class="person-top">
+                            <a href="{{ url_for('profile', username=user.username) }}" class="profile-link">
+                                <div class="person-avatar-modern">
+                                    {{ user.username[0].upper() }}
+                                </div>
+                            </a>
+                            <div class="person-info">
+                                <h6 class="person-username mb-1">
+                                    <a href="{{ url_for('profile', username=user.username) }}" class="text-decoration-none">
+                                        {{ user.username }}
+                                    </a>
+                                </h6>
+                                {% if user.bio %}
+                                <p class="person-bio small">{{ user.bio[:80] }}{% if user.bio|length > 80 %}...{% endif %}</p>
+                                {% else %}
+                                <p class="person-bio small">New member — say hello.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="person-stats-modern">
+                            <div class="stat">
+                                <span class="stat-number">{{ user.posts_count() }}</span>
+                                <span class="stat-label">Posts</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">{{ user.followers_count() }}</span>
+                                <span class="stat-label">Followers</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number">{{ user.following_count() }}</span>
+                                <span class="stat-label">Following</span>
+                            </div>
+                        </div>
+
+                        {% if user.recent_posts %}
+                        <div class="person-preview-modern mt-3">
+                            <div class="preview-posts-modern">
+                                {% for post in user.recent_posts[:3] %}
+                                <a href="{{ url_for('profile', username=user.username) }}" class="preview-post-modern">
+                                    <img src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}"
+                                        alt="Post" class="preview-img-modern">
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="person-actions mt-3">
+                            {% if current_user.is_following(user) %}
+                            <button class="btn btn-outline-secondary btn-sm follow-btn w-100"
+                                onclick="followUser('{{ user.username }}', this)"
+                                data-username="{{ user.username }}">
+                                Following
+                            </button>
+                            {% else %}
+                            <button class="btn btn-primary btn-sm follow-btn w-100"
+                                onclick="followUser('{{ user.username }}', this)"
+                                data-username="{{ user.username }}">
+                                Follow
+                            </button>
+                            {% endif %}
+                            <a href="{{ url_for('profile', username=user.username) }}" class="btn btn-sm view-btn w-100 mt-2">View profile</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if users.pages > 1 %}
+                <div class="pagination-section-modern mt-5">
+                    <nav aria-label="People pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if users.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('people', page=users.prev_num, search=search_query) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% for page_num in users.iter_pages() %}
+                            {% if page_num %}
+                            <li class="page-item {{ 'active' if page_num == users.page else '' }}">
+                                <a class="page-link" href="{{ url_for('people', page=page_num, search=search_query) }}">{{ page_num }}</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% endif %}
+                            {% endfor %}
+                            {% if users.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('people', page=users.next_num, search=search_query) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-feed py-5">
+                    <div class="empty-feed-icon">
+                        <i class="fas {{ 'fa-search' if search_query else 'fa-users' }}"></i>
+                    </div>
+                    <h4>{{ 'No matches found' if search_query else 'No one to discover yet' }}</h4>
+                    <p>
+                        {% if search_query %}
+                        Try a different name or <a href="{{ url_for('people') }}" class="fw-bold">view all members</a>
+                        {% else %}
+                        New members will appear here as they join.
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function followUser(username, button) {
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        fetch(`/api/follow/${username}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.is_following) {
+                        button.textContent = 'Following';
+                        button.className = 'btn btn-outline-secondary btn-sm follow-btn w-100';
+                    } else {
+                        button.textContent = 'Follow';
+                        button.className = 'btn btn-primary btn-sm follow-btn w-100';
+                    }
+                    const personCard = button.closest('.person-card');
+                    const followersStatNumber = personCard.querySelector('.stat:nth-child(2) .stat-number');
+                    if (followersStatNumber) {
+                        followersStatNumber.textContent = data.followers_count;
+                    }
+                    showTemporaryMessage(data.message, 'success');
+                } else {
+                    button.textContent = originalText;
+                    showTemporaryMessage(data.error || 'Failed to update follow status', 'error');
+                }
+                button.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error following user:', error);
+                button.textContent = originalText;
+                button.disabled = false;
+                showTemporaryMessage('Failed to update follow status', 'error');
+            });
+    }
+
+    function showTemporaryMessage(message, type = 'info') {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 100px; right: 20px; z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => { if (alertDiv.parentNode) { alertDiv.remove(); } }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+            if (searchInput.value.trim()) { searchInput.focus(); }
+        }
+    });
+</script>
+
+<style>
+    .people-container { padding-top: 96px; min-height: 100vh; padding-bottom: 80px; }
+    .people-header {
+        background: #f1fff3; border: 1.5px solid #f8395a; border-radius: 16px;
+        padding: 32px 34px; box-shadow: 0 4px 14px rgba(23,90,73,.22);
+    }
+    .eyebrow {
+        font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+        color: #f8395a; margin-bottom: 8px;
+    }
+    .people-title { font-size: 2.4rem; font-weight: 800; letter-spacing: -.03em; color: #f8395a; margin: 0; }
+    .people-sub { color: #f8395a; opacity: .75; font-size: 1.02rem; margin-top: 6px; }
+    .count-badge {
+        background: #f8395a; color: #f1fff3; font-weight: 800; font-size: .9rem;
+        padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    }
+    .search-section {
+        background: #f1fff3; border: 1.5px solid #f8395a; border-radius: 16px;
+        padding: 18px; box-shadow: 0 4px 14px rgba(23,90,73,.22);
+    }
+    .search-bar {
+        background: #f8395a; border: 1.5px solid #f8395a; border-radius: 999px;
+        padding: 6px 6px 6px 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .search-icon { color: #f1fff3; }
+    .search-input {
+        background: transparent !important; border: none !important; color: #f1fff3 !important;
+        padding: 12px 8px !important; font-weight: 600; flex: 1;
+    }
+    .search-input::placeholder { color: rgba(241,255,243,.8) !important; }
+    .search-input:focus { box-shadow: none !important; }
+    .search-clear { color: #f1fff3; padding: 8px; }
+    .search-btn {
+        background: #f1fff3 !important; color: #f8395a !important; border: none;
+        border-radius: 999px; padding: 12px 28px; font-weight: 800; white-space: nowrap;
+    }
+    .search-info small { color: #f1fff3; font-weight: 500; }
+    .search-info .fw-bold { color: #f1fff3 !important; }
+    .reset-link { color: #f1fff3 !important; }
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+    .person-card {
+        background: #f1fff3; border: 1.5px solid #f8395a; border-radius: 16px;
+        padding: 26px; box-shadow: 0 4px 14px rgba(23,90,73,.22);
+        display: flex; flex-direction: column;
+    }
+    .person-top { display: flex; gap: 14px; align-items: flex-start; }
+    .person-avatar-modern {
+        width: 62px; height: 62px; border-radius: 50%; flex: 0 0 62px;
+        background: #f8395a; color: #f1fff3; display: flex; align-items: center;
+        justify-content: center; font-size: 1.5rem; font-weight: 800;
+    }
+    .person-info { flex: 1; min-width: 0; }
+    .person-username { font-size: 1.05rem; }
+    .person-username a { color: #f8395a !important; font-weight: 800; }
+    .person-bio { color: #f8395a !important; opacity: .75; margin: 0; }
+    .person-stats-modern {
+        display: flex; margin-top: 18px; border-top: 1px solid rgba(248,57,90,.35);
+        border-bottom: 1px solid rgba(248,57,90,.35);
+    }
+    .person-stats-modern .stat { flex: 1; text-align: center; padding: 12px 4px; }
+    .person-stats-modern .stat-number { display: block; font-weight: 800; font-size: 1.15rem; color: #f8395a; }
+    .person-stats-modern .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #f8395a; opacity: .7; font-weight: 700; }
+    .preview-posts-modern { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .preview-img-modern { width: 100%; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(248,57,90,.35); }
+    .person-actions .follow-btn { font-weight: 800; padding: 10px; }
+    .person-actions .view-btn { border: 1.5px solid #f8395a; color: #f8395a; font-weight: 700; }
+    .pagination .page-link { color: #f8395a; border-color: #f8395a; font-weight: 700; }
+    .pagination .page-item.active .page-link { background: #f8395a; border-color: #f8395a; color: #f1fff3; }
+    .empty-feed {
+        text-align: center; background: #f1fff3; border: 1.5px solid #f8395a;
+        border-radius: 16px; padding: 64px 32px;
+    }
+    .empty-feed-icon { font-size: 3rem; color: #f8395a; margin-bottom: 16px; }
+    .empty-feed h4 { color: #f8395a; font-weight: 800; }
+    .empty-feed p, .empty-feed a { color: #f8395a; }
+    @media (max-width: 576px) { .people-title { font-size: 1.9rem; } .people-header { padding: 24px; } }
+</style>
+{% endblock %}

@@ -1,0 +1,310 @@
+/* friendly — DUOTONE: bg #f8395a, content #f1fff3. Text on mint uses dark-teal #f8395a (same hue, darkened for readability). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f8395a;
+  --content: #f1fff3;
+  --ink: #f8395a;
+  --bg-deep: #f8395a;
+  --bg-surface: #f1fff3;
+  --bg-card: #f1fff3;
+  --bg-input: #f1fff3;
+  --primary-color: #f8395a;
+  --primary-dark: #f8395a;
+  --accent-color: #f8395a;
+  --accent-soft: #f1fff3;
+  --gradient-primary: #f8395a;
+  --text-main: #f1fff3;
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+  --shadow-medium: 0 4px 14px rgba(248,57,90,.25);
+  --shadow-heavy: 0 10px 30px rgba(248,57,90,.30);
+  --transition: all .18s ease;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  line-height: 1.55; color: #f1fff3 !important;
+  background: #f8395a !important; background-image: none !important;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4,h5 { letter-spacing: -0.03em; color: inherit; }
+.main-content { padding-top: 68px; min-height: 100vh; background: #f8395a !important; }
+
+/* nav + footer = mint bar, dark-teal text (readable) */
+.navbar, .navbar-glass {
+  background: #f1fff3 !important; border-bottom: 2px solid #f8395a !important;
+}
+.navbar-brand { font-weight: 800 !important; color: #f8395a !important; }
+.navbar-brand i, .navbar-brand span { color: #f8395a !important; }
+.nav-link { color: #f8395a !important; font-weight: 700 !important; font-size: .95rem; }
+.user-avatar-nav {
+  width: 32px; height: 32px; background: #f8395a !important; color: #f1fff3 !important;
+  border-radius: 50%; display:flex; justify-content:center; align-items:center; font-weight: 800;
+}
+
+/* content surfaces */
+.card, .modal-content, .dropdown-menu, .paper-card, .insta-card,
+.post-card, .sidebar-card, .stories-section, .trending-section, .search-bar,
+.profile-header-modern, .upload-card-modern, .person-card-explore, .hashtag-card,
+.explore-post-card, .empty-feed {
+  background: #f1fff3 !important;
+  border: 1.5px solid #f8395a !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-medium) !important;
+  color: #f8395a !important;
+}
+/* text inside mint surfaces — dark, strong */
+.card h1, .card h2, .card h3, .card h4, .card h5, .card p, .card span, .card small, .card div,
+.modal-content h1, .modal-content h2, .modal-content h3, .modal-content p, .modal-content div, .modal-content span,
+.insta-card h1, .insta-card h2, .insta-card p, .insta-card div, .insta-card span,
+.paper-card h1, .paper-card h2, .paper-card h4, .paper-card h5, .paper-card p,
+.dropdown-item, .post-username, .caption-username, .comment-username, .likes-section,
+.post-caption, .comment-text, .suggestion-username, .section-title, .hashtag-name,
+.person-username-explore, .post-timestamp, .view-comments-btn {
+  color: #f8395a !important;
+}
+.text-muted, .text-secondary, .caption-text, .post-location, .story-username,
+.suggestion-reason, .person-stats-explore, .hashtag-count, .form-text,
+.sidebar-card .text-muted, .sidebar-card p, .side-card p, .safety-strip p,
+.suggestion-username + span, .suggestion-info small {
+  color: #f8395a !important; opacity: 1 !important; font-weight: 600 !important;
+}
+.post-timestamp { opacity: 1 !important; }
+
+/* buttons: dark-teal fill + mint text = strong contrast on mint */
+.btn-gradient, .btn-primary, .btn-insta,
+.follow-btn, .follow-btn-explore, .post-comment-btn {
+  background: #f8395a !important; border: 1px solid #f8395a !important;
+  color: #f1fff3 !important; font-weight: 700 !important;
+  border-radius: 8px !important; box-shadow: none !important; background-image: none !important;
+  opacity: 1 !important;
+}
+.btn-gradient:hover, .btn-primary:hover, .btn-insta:hover { filter: brightness(1.25); }
+.btn-gradient *, .btn-primary *, .btn-insta *, .follow-btn *, button.btn * { color: #f1fff3 !important; }
+.btn-outline-light, .btn-outline-secondary, .btn-glass, .btn-glass-primary {
+  border: 1.5px solid #f8395a !important; color: #f8395a !important;
+  background: #f1fff3 !important; border-radius: 8px !important; font-weight: 700 !important;
+}
+/* icon buttons inside posts — strong, boxed so they can't disappear */
+.post-actions{
+  background:#f1fff3 !important; border-top:1.5px solid #f8395a !important;
+  padding:10px 14px !important; gap:8px !important;
+}
+.post-action-btn, .emoji-btn{
+  color:#f8395a !important; background:#fff !important;
+  border:1.5px solid #f8395a !important; border-radius:8px !important;
+  width:38px; height:38px; display:inline-flex !important;
+  align-items:center; justify-content:center; opacity:1 !important;
+}
+.post-action-btn i, .emoji-btn{ color:#f8395a !important; font-size:18px !important; opacity:1 !important; }
+.post-action-btn.liked{ background:#f8395a !important; }
+.post-action-btn.liked i{ color:#f1fff3 !important; }
+.post-action-btn:hover{ background:#f8395a !important; }
+.post-action-btn:hover i{ color:#f1fff3 !important; }
+.post-action-btn.ms-auto{ margin-left:auto !important; }
+.post-content{ padding:14px 16px 10px !important; background:#f1fff3 !important; }
+.likes-section{ color:#f8395a !important; font-weight:800 !important; font-size:.92rem !important; margin-bottom:6px !important; }
+.post-caption{ margin-bottom:8px !important; line-height:1.4; }
+.caption-username{ color:#f8395a !important; font-weight:800 !important; }
+.caption-text{ color:#f8395a !important; opacity:.85; font-weight:500; }
+.view-comments-btn{ color:rgba(248,57,90,.7) !important; font-weight:600 !important; font-size:.85rem !important; padding:0 !important; margin-bottom:6px !important; }
+.comment-item{ font-size:.9rem !important; margin-bottom:4px !important; }
+.comment-username{ color:#f8395a !important; font-weight:700 !important; }
+.comment-text{ color:#f8395a !important; opacity:.85; }
+.post-timestamp{ font-size:11px !important; letter-spacing:.06em !important; text-transform:uppercase !important; color:rgba(248,57,90,.6) !important; font-weight:700 !important; margin-top:8px !important; }
+.add-comment-section{
+  background:#f1fff3 !important; border-top:1.5px solid #f8395a !important;
+  padding:10px 12px !important; border-radius:0 0 16px 16px;
+  display:flex; align-items:center;
+}
+.comment-form{ display:flex !important; align-items:center !important; gap:8px !important; width:100% !important; }
+.comment-form .emoji-btn{
+  width:36px; height:36px; flex:0 0 36px; border-radius:50% !important;
+  background:#fff !important; border:1.5px solid #f8395a !important;
+  display:flex !important; align-items:center; justify-content:center;
+}
+.comment-input{
+  flex:1 !important; background:#fff !important; border:1.5px solid #f8395a !important;
+  border-radius:999px !important; padding:8px 14px !important; font-weight:500 !important;
+  color:#f8395a !important;
+}
+.post-comment-btn{
+  background:#f8395a !important; color:#f1fff3 !important; border:1.5px solid #f8395a !important;
+  border-radius:999px !important; padding:6px 14px !important; font-weight:800 !important; font-size:.85rem !important;
+  opacity:1 !important;
+}
+.post-comment-btn:disabled{ background:#fff !important; color:#f8395a !important; opacity:.45 !important; border-color:#f8395a !important; }
+.likes-section, .post-caption, .comment-item{ opacity:1 !important; }
+/* avatars inside mint = dark fill, mint letter */
+.post-avatar, .suggestion-avatar, .person-avatar-explore, .story-avatar,
+.unit-avatar, .avatar-mini-glow {
+  background: #f8395a !important; color: #f1fff3 !important;
+  border: 2px solid #f8395a !important; opacity: 1 !important;
+}
+.story-avatar { padding: 3px !important; }
+.story-avatar-inner { background: #f1fff3 !important; color: #f8395a !important; }
+
+/* forms */
+.form-control, input.form-control, textarea.form-control, .search-input, .comment-input, .caption-input-modern, .glass-input {
+  background: #f1fff3 !important; border: 1.5px solid #f8395a !important;
+  color: #f8395a !important; border-radius: 8px !important; opacity: 1 !important;
+}
+.form-control:focus { border-color: #f8395a !important; box-shadow: 0 0 0 3px rgba(248,57,90,.2) !important; }
+.form-control::placeholder, .comment-input::placeholder, .search-input::placeholder,
+.card input::placeholder, .card textarea::placeholder {
+  color: #f8395a !important; opacity: 1 !important; font-weight: 500 !important;
+}
+.search-btn { background: #f8395a !important; color: #f1fff3 !important; }
+.search-btn i { color: #f1fff3 !important; }
+.alert { background: #f1fff3 !important; color: #f8395a !important; border: 1.5px solid #f8395a !important; }
+.alert * { color: #f8395a !important; }
+
+/* post media never black */
+.post-media { background: #f1fff3 !important; border-top: 1.5px solid #f8395a; border-bottom: 1.5px solid #f8395a; }
+
+/* overlays/badges must stay readable */
+.post-overlay { background: rgba(248,57,90,.55) !important; }
+.overlay-stat, .overlay-stat i { color: #f1fff3 !important; }
+.post-warning { background: #f8395a !important; color: #f1fff3 !important; }
+.post-warning * { color: #f1fff3 !important; }
+.badge { background: #f8395a !important; color: #f1fff3 !important; }
+.badge * { color: #f1fff3 !important; }
+
+/* footer bar */
+footer { background: #f1fff3 !important; border-top: 2px solid #f8395a !important; }
+footer *, footer a { color: #f8395a !important; font-weight: 600; }
+
+/* mobile nav */
+.mobile-bottom-nav { background: #f1fff3 !important; border-top: 2px solid #f8395a !important; }
+.mobile-bottom-nav .nav-item { color: #f8395a !important; font-weight: 700; }
+.mobile-bottom-nav .create-btn { background: #f8395a !important; color: #f1fff3 !important; }
+
+/* chat floating window — must be positioned + fully visible */
+.chat-window {
+  position: fixed !important; bottom: 20px !important; right: 20px !important;
+  width: 360px !important; height: 480px !important; max-height: 70vh !important;
+  background: #f1fff3 !important; border: 2px solid #f8395a !important;
+  border-radius: 16px !important; box-shadow: 0 16px 40px rgba(0,0,0,.25), 0 4px 12px rgba(0,0,0,.15) !important;
+  display: flex; flex-direction: column; overflow: hidden;
+  z-index: 1040;
+}
+.chat-window[style*="display: none"], .chat-window[style*="display:none"] { display: none !important; }
+@media (max-width: 768px){
+  .chat-window{
+    width: 100% !important; height: 100% !important; max-height: 100dvh !important;
+    bottom: 0 !important; right: 0 !important; left: 0 !important; top: 0 !important;
+    border-radius: 0 !important; border: none !important;
+  }
+  .chat-window.minimized{ height: 56px !important; top: auto !important; }
+  .chat-header{ padding: 14px 16px !important; }
+  .chat-messages{ padding: 16px !important; }
+}
+.chat-window.minimized { height: 56px !important; overflow: hidden !important; }
+.chat-window.minimized .chat-messages, .chat-window.minimized .chat-input { display: none !important; }
+.chat-header { background: #f8395a !important; border-bottom: 2px solid #f8395a !important; padding: 12px 14px !important; flex: 0 0 auto; }
+.chat-header h6#chatUsername { color: #f1fff3 !important; font-weight: 800 !important; font-size: 1.05rem !important; opacity: 1 !important; letter-spacing: -0.02em; }
+.chat-header small#chatStatus { color: #f1fff3 !important; font-weight: 700 !important; opacity: 0.9 !important; }
+.chat-header .btn, .chat-header #chatMinimizeBtn, .chat-header #chatCloseBtn { border: 1.5px solid #f1fff3 !important; color: #f8395a !important; background: #f1fff3 !important; opacity: 1 !important; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; margin-left: 6px; font-weight: 800 !important; box-shadow: 0 2px 6px rgba(0,0,0,.15) !important; }
+.chat-header #chatMinimizeBtn i, .chat-header #chatCloseBtn i { color: #f8395a !important; opacity: 1 !important; font-size: 14px !important; }
+.chat-header #chatMinimizeBtn:hover, .chat-header #chatCloseBtn:hover { background: #fff !important; border-color: #fff !important; transform: scale(1.05); }
+.chat-header #chatMinimizeBtn:hover i, .chat-header #chatCloseBtn:hover i { color: #f8395a !important; }
+.chat-messages { background: #f1fff3 !important; flex: 1 1 auto !important; overflow-y: auto !important; padding: 12px !important; }
+.chat-messages * { color: #f8395a !important; opacity: 1 !important; }
+.chat-input { background: #f1fff3 !important; border-top: 1.5px solid #f8395a !important; padding: 10px !important; flex: 0 0 auto; }
+.chat-window .message { margin-bottom: 10px; }
+.chat-window .message .message-content { background: #f8395a !important; color: #f1fff3 !important; padding: 8px 12px; border-radius: 10px; font-size: .9rem; font-weight: 600; opacity: 1 !important; }
+.chat-window .message .message-content * { color: #f1fff3 !important; opacity: 1 !important; }
+.chat-window .message.received .message-content { background: #fff !important; border: 1.5px solid #f8395a !important; color: #f8395a !important; }
+.chat-window .message.received .message-content * { color: #f8395a !important; opacity: 1 !important; }
+.chat-window .message-time, .chat-window .status-message small { color: #f8395a !important; opacity: 1 !important; font-weight: 600 !important; }
+.chat-window input#messageInput { background: #fff !important; border: 1.5px solid #f8395a !important; color: #f8395a !important; font-weight: 600 !important; opacity: 1 !important; }
+.chat-window input#messageInput::placeholder { color: #f8395a !important; opacity: 1 !important; font-weight: 500 !important; }
+.chat-window .btn-primary { background: #f8395a !important; border-color: #f8395a !important; }
+.chat-window .btn-primary i { color: #f1fff3 !important; }
+
+/* bootstrap text/utils on teal page body */
+body a { color: #f1fff3; font-weight: 600; }
+.main-content p, .main-content span, .main-content h1, .main-content h2, .main-content h3 { text-shadow: none; }
+svg { stroke: #f8395a; }
+.card svg, .modal-content svg { stroke: #f8395a; }
+.btn-primary svg, .btn-primary i, .search-btn svg, .check { color: #f1fff3 !important; }
+
+/* ===== ROOT FIX: re-scope theme variables inside mint surfaces.
+   Every old template styles its cards with var(--text-main) / var(--text-secondary) /
+   var(--glass-border). Those vars are light (meant for the teal page bg), so text
+   inside mint cards rendered white-on-mint = invisible. Redefining the VARS on the
+   card itself fixes all pages at once (feed, people, explore, profile, chat,
+   upload, xai, edit-profile) — no per-page edits, no specificity wars. ===== */
+.card, .modal-content, .dropdown-menu, .paper-card, .polaroid, .insta-card,
+.post-card, .sidebar-card, .stories-section, .trending-section, .search-section,
+.people-header, .person-card, .profile-header-modern, .upload-card-modern,
+.empty-feed, .suggestions-list, .feed-sidebar, .glass-banner, .glass-card,
+.identity-unit-card, .hashtag-card, .person-card-explore, .explore-post-card,
+.post-details-modern, .upload-zone-modern, .auth-quote {
+  --text-main: #f8395a;
+  --text-primary: #f8395a;
+  --text-secondary: #f8395a;
+  --text-muted: #f8395a;
+  --text-highlight: #f8395a;
+  --glass-border: #f8395a;
+  --border-light: #f8395a;
+  --border: #f8395a;
+}
+/* teal pills nested in mint keep light text */
+.search-bar, .person-avatar-modern, .post-avatar, .suggestion-avatar,
+.count-badge, .check, .tick {
+  --text-main: #f1fff3;
+  --text-secondary: #f1fff3;
+  --text-muted: rgba(241,255,243,.85);
+}
+/* placeholders inside mint must read */
+.card input::placeholder, .card textarea::placeholder,
+.modal-content input::placeholder, .insta-card input::placeholder,
+.person-card input::placeholder {
+  color: rgba(248,57,90,.65) !important; opacity: 1 !important;
+}
+
+/* ===== VISIBILITY FIX: text inside mint cards must be teal, never white ===== */
+.people-header, .search-section, .person-card,
+.post-card, .sidebar-card, .stories-section, .trending-section,
+.profile-header-modern, .upload-card-modern, .empty-feed {
+  background: #f1fff3 !important;
+}
+.people-header .text-white, .people-header .text-secondary, .people-header .text-primary,
+.people-header .text-gradient, .people-header h2, .people-header p,
+.person-card .text-white, .person-card .text-secondary, .person-card .text-primary,
+.person-card .person-username, .person-card .person-username a,
+.person-card .person-bio, .person-card .num, .person-card .lbl,
+.person-card .stat-item-modern span, .person-card .stat-item-modern .num, .person-card .stat-item-modern .lbl,
+.search-section .text-secondary, .search-info .text-secondary, .search-info .text-white,
+.post-card .text-white, .post-card .text-secondary, .sidebar-card .text-white, .sidebar-card .text-muted,
+.profile-header-modern .text-white, .empty-feed h4, .empty-feed p {
+  color: #f8395a !important; opacity: 1 !important; font-weight: 700 !important;
+}
+.person-card .person-bio, .people-header p, .post-card .caption-text, .post-card .post-location {
+  font-weight: 500 !important;
+}
+/* inner search pill stays teal so input text (mint) reads */
+.search-section .search-bar {
+  background: #f8395a !important; border: 1.5px solid #f8395a !important;
+}
+.search-section .search-bar .search-input,
+.search-section .search-bar input {
+  background: transparent !important; color: #f1fff3 !important;
+  font-weight: 600 !important; border: none !important;
+}
+.search-section .search-bar input::placeholder { color: #f1fff3 !important; opacity: .85 !important; font-weight: 500 !important; }
+.search-section .search-bar .search-btn { background: #f1fff3 !important; }
+.search-section .search-bar .search-btn i { color: #f8395a !important; }
+/* avatars + follow buttons keep mint-on-teal */
+.person-avatar-modern, .post-avatar, .suggestion-avatar, .story-avatar {
+  background: #f8395a !important; color: #f1fff3 !important;
+}
+.person-avatar-modern *, .post-avatar *, .suggestion-avatar * { color: #f1fff3 !important; }
+.person-card .btn, .person-card button, .people-header .badge {
+  background: #f8395a !important; color: #f1fff3 !important; border-color: #f8395a !important;
+}
+.person-card .btn *, .person-card button *, .people-header .badge * { color: #f1fff3 !important; }

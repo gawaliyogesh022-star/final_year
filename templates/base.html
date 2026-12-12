@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8395a">
+    <title>{% block title %}Friendly — a quiet place to share{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block navbar %}
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top" style="min-height:68px;">
+        <div class="container" style="max-width:1280px;">
+            <a class="navbar-brand" href="{{ url_for('home') }}" style="font-size:1.7rem !important;">
+                <i class="fa-solid fa-camera-retro"></i> friendly<span style="color:#f8395a;">.</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border:1px solid #f8395a;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                      <form class="d-none d-lg-flex" method="GET" action="/search" style="margin-right:8px;">
+                        <div style="position:relative;">
+                          <input name="q" placeholder="Search..." style="border:1.5px solid #f8395a;border-radius:999px;padding:6px 32px 6px 14px;background:#fff;color:#f8395a;font-weight:600;width:160px;outline:none;">
+                          <i class="fas fa-search" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#f8395a;font-size:13px;"></i>
+                        </div>
+                      </form>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('feed') }}"><i class="fa-solid fa-house me-1"></i>Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('explore') }}"><i class="fa-solid fa-magnifying-glass me-1"></i>Explore</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('people') }}"><i class="fa-regular fa-user me-1"></i>People</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('xai_dashboard') }}"><i class="fa-solid fa-shield-halved me-1"></i>Safety</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/saved"><i class="fa-regular fa-bookmark"></i></a></li>
+                    <li class="nav-item"><a class="nav-link position-relative" href="/notifications"><i class="fa-regular fa-bell"></i><span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill" style="background:#f8395a;color:#f1fff3;font-size:10px;display:none;">0</span></a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('upload_post') }}" style="border:1px solid #f8395a;border-radius:8px;padding:6px 12px !important;background:#f1fff3;"><i class="fa-solid fa-plus me-1"></i>New post</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="fa-regular fa-comment-dots"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="min-width:280px;">
+                            <li><h6 class="dropdown-header">Messages</h6></li>
+                            <li><a class="dropdown-item" href="#" onclick="loadChatUsers()">Find someone to write to</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <div id="recent-chats"><li><small class="dropdown-item-text text-muted px-3">Nothing yet — say hello.</small></li></div>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('profile', username=current_user.username) }}"><span class="user-avatar-nav">{{ current_user.username[0].upper() }}</span></a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">{{ current_user.username }}</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/saved"><i class="fas fa-bookmark me-2"></i>Saved</a></li>
+                            <li><a class="dropdown-item" href="/notifications"><i class="fas fa-bell me-2"></i>Notifications</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('edit_profile') }}">Edit profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Log out</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log in</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}" style="background:#f8395a;color:#f1fff3 !important;border-radius:8px;padding:7px 14px !important;">Join — it's free</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container" style="max-width:680px;margin-top:84px;">
+        {% for message in messages %}
+        <div class="alert alert-light alert-dismissible fade show" role="alert" style="background:#f1fff3 !important;border:1px solid #f8395a;">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer style="border-top:1px solid #f1fff3;background:#f1fff3;margin-top:48px;">
+        <div class="container py-4 d-flex flex-wrap gap-3 justify-content-between" style="max-width:1020px;font-size:.85rem;color:#8a8580;">
+            <span>friendly — put together slowly, by hand. No tracking tricks.</span>
+            <span><a href="#" class="text-decoration-none" style="color:#57534e;">About</a> · <a href="{{ url_for('community_guidelines') if 'community_guidelines' in url_for.__globals__ else '#' }}" class="text-decoration-none" style="color:#57534e;">House rules</a> · © 2026</span>
+        </div>
+    </footer>
+
+    <!-- Chat Users Modal -->
+    <div class="modal fade" id="chatUsersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Write to someone</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="text" class="form-control mb-3" id="searchUsers" placeholder="Type a name…">
+                    <div id="usersList" class="list-group"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatWindow" class="chat-window" style="display:none;">
+        <div class="chat-header"><div class="d-flex align-items-center"><div class="flex-grow-1"><h6 class="mb-0" id="chatUsername">Chat</h6><small class="text-muted" id="chatStatus">Online</small></div>
+        <div><button type="button" class="btn btn-sm" id="chatMinimizeBtn" aria-label="Minimize"><i class="fas fa-minus"></i></button><button type="button" class="btn btn-sm" id="chatCloseBtn" aria-label="Close"><i class="fas fa-times"></i></button></div></div></div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input"><div class="input-group"><input type="text" class="form-control" id="messageInput" placeholder="Write something kind…" autocomplete="off"><button type="button" class="btn btn-primary" id="chatSendBtn"><i class="fas fa-paper-plane"></i></button></div></div>
+    </div>
+
+    <!-- Sender Warning Modal -->
+    <div class="modal fade" id="senderWarningModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Heads up about that message</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <p id="senderWarningMessage" class="mb-2">Your message was flagged.</p>
+                    <p class="small text-muted mb-3">Flagged words: <span id="senderFlaggedKeywords"></span></p>
+                    <div id="senderXAISection" style="display:none;" class="p-3 mb-3" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;">
+                        <strong class="small">Why we think so</strong>
+                        <div class="small">Category: <span id="senderAIPrediction" class="badge bg-secondary"></span></div>
+                        <div class="progress mt-2" style="height:8px;"><div id="senderAIConfidence" class="progress-bar bg-warning" style="width:0%"></div></div>
+                        <div id="senderLIMEFeatures" class="mt-2 small"></div>
+                        <div id="senderSHAPFeatures" class="mt-2 small"></div>
+                    </div>
+                    <p class="small text-muted mb-0">We check messages so everyone feels safe here. Have another read before sending.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleXAIExplanation('sender')" id="senderToggleXAI">Why?</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Understood</button>
+                    <button type="button" class="btn btn-primary" onclick="viewGuidelines()">House rules</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receiver Warning Modal -->
+    <div class="modal fade" id="receiverWarningModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Something looks off here</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <p id="receiverWarningMessage" class="mb-2">This conversation may contain something hurtful.</p>
+                    <p class="small mb-1">From: <span id="receiverSenderName"></span></p>
+                    <p class="small text-muted">Flagged: <span id="receiverFlaggedKeywords"></span></p>
+                    <div id="receiverXAISection" style="display:none;" class="p-3 mb-3" style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;">
+                        <strong class="small">What we noticed</strong>
+                        <div class="small">Category: <span id="receiverAIPrediction" class="badge bg-danger"></span></div>
+                        <div class="progress mt-2" style="height:8px;"><div id="receiverAIConfidence" class="progress-bar bg-danger" style="width:0%"></div></div>
+                        <div id="receiverLIMEFeatures" class="mt-2 small"></div>
+                        <div id="receiverSHAPFeatures" class="mt-2 small"></div>
+                    </div>
+                    <p class="small text-muted mb-0">Trust your gut. Block or report if it doesn't feel right.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleXAIExplanation('receiver')" id="receiverToggleXAI">Why?</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">I'm okay</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="blockUser()">Block</button>
+                    <button type="button" class="btn btn-primary" onclick="reportUser()" style="background:#dc2626 !important;border-color:#dc2626 !important;">Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    {{ moment.include_moment() }}
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=7"></script>
+    <script>
+    // Fallback wiring for floating chat — ensures buttons work even if main.js fails
+    (function(){
+        function byId(id){ return document.getElementById(id); }
+        function wireChatFallback(){
+            var win = byId('chatWindow'), inp = byId('messageInput'),
+                sendBtn = byId('chatSendBtn'), closeBtn = byId('chatCloseBtn'),
+                minBtn = byId('chatMinimizeBtn');
+            if (!win || !inp) return;
+            function doClose(){ win.style.display='none'; try{ if(window.chatManager) window.chatManager.leaveRoom(); }catch(e){} }
+            function doMin(){ win.classList.toggle('minimized'); }
+            function doSend(){
+                var msg = inp.value.trim();
+                if(!msg) return;
+                // Try chatManager first
+                var sent = false;
+                try { if(window.chatManager && window.chatManager.sendMessage) sent = window.chatManager.sendMessage(msg); } catch(e){ sent = false; }
+                if(sent){
+                    inp.value=''; inp.focus();
+                } else {
+                    // If no socket/room yet, show inline error and also render optimistically so user sees feedback
+                    var box = byId('chatMessages');
+                    if(box){
+                        var div = document.createElement('div');
+                        div.className = 'message sent';
+                        div.innerHTML = '<div class="message-content" style="background:#f8395a;color:#f1fff3;padding:8px 12px;border-radius:10px;font-weight:600;">'+ msg.replace(/</g,'&lt;') +'<div style="font-size:0.7rem;opacity:0.85;margin-top:4px;">Just now (local) — will deliver when connected</div></div>';
+                        box.appendChild(div); box.scrollTop = box.scrollHeight;
+                        inp.value=''; inp.focus();
+                    }
+                    console.warn('Chat send fell back to local render (socket not ready).');
+                }
+            }
+            if(closeBtn) closeBtn.addEventListener('click', doClose);
+            if(minBtn) minBtn.addEventListener('click', doMin);
+            if(sendBtn) sendBtn.addEventListener('click', doSend);
+            inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); doSend(); }});
+            // also keep legacy globals in sync
+            window.closeChat = doClose;
+            window.minimizeChat = doMin;
+            var origSend = window.sendMessage;
+            window.sendMessage = function(){ doSend(); if(typeof origSend==='function'){ try{ origSend(); }catch(e){} } };
+        }
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', wireChatFallback);
+        else wireChatFallback();
+    })();
+    </script>
+    {% block extra_js %}{% endblock %}
+
+    {% if current_user.is_authenticated %}
+    <div class="mobile-bottom-nav d-lg-none">
+        <a href="{{ url_for('feed') }}" class="nav-item"><i class="fas fa-house"></i><span>Home</span></a>
+        <a href="{{ url_for('explore') }}" class="nav-item"><i class="fas fa-magnifying-glass"></i><span>Explore</span></a>
+        <a href="{{ url_for('upload_post') }}" class="nav-item create-btn"><i class="fas fa-plus"></i></a>
+        <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Alerts</span></a>
+        <a href="{{ url_for('profile', username=current_user.username) }}" class="nav-item"><i class="fas fa-user"></i><span>You</span></a>
+    </div>
+    {% endif %}
+    {% if current_user.is_authenticated %}
+    <script>
+    (function(){
+      function updateNotifBadge(){
+        fetch('/api/notifications/unread-count').then(r=>r.json()).then(d=>{
+          var b=document.getElementById('notifBadge');
+          if(b){
+            if(d.count>0){ b.textContent=d.count; b.style.display='block'; } else { b.style.display='none'; }
+          }
+        }).catch(()=>{});
+      }
+      updateNotifBadge(); setInterval(updateNotifBadge, 15000);
+      // Hashtag click helper
+      window.openHashtag = function(tag){ window.location.href='/hashtag/'+encodeURIComponent(tag.replace('#','')); };
+    })();
+    </script>
+    {% endif %}
+</body>
+</html>

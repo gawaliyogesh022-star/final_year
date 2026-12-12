@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Log in • friendly{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/instagram_theme.css') }}">{% endblock %}
+{% block content %}
+<div class="insta-body-modern">
+  <div class="insta-layout">
+    <div class="auth-showcase">
+      <span class="auth-eyebrow">Secure social platform</span>
+      <h2>Welcome back.</h2>
+      <p class="auth-sub">Log in to your account to share posts, message securely, and stay protected with built-in safety checks.</p>
+      <ul class="auth-points">
+        <li><span class="check">✓</span><div>Real-time protection<span>Automatic detection for scams, threats and harmful content.</span></div></li>
+        <li><span class="check">✓</span><div>Private by default<span>Your posts, messages and profile stay under your control.</span></div></li>
+        <li><span class="check">✓</span><div>Transparent moderation<span>Every flag includes a clear explanation. No black box.</span></div></li>
+      </ul>
+
+      <div class="project-card">
+        <div class="proj-label">Final Year Project — Major</div>
+        <h3>AI-Based Intelligent Phishing URL Detection and Website Risk Analysis System</h3>
+        <p>Social platform with built-in <strong>Phishing Guard</strong>: every URL in posts &amp; chats is scanned live with a RandomForest model (PhiUSIIL dataset) — lexical, host &amp; content features, risk score + explainable verdict.</p>
+        <div class="proj-stats">
+          <div><strong>Real-time</strong><span>URL Scan</span></div>
+          <div><strong>Risk</strong><span>Scoring</span></div>
+          <div><strong>XAI</strong><span>Explainable</span></div>
+        </div>
+      </div>
+
+      <div class="auth-trust">
+        <div class="avatars"><span>A</span><span>M</span><span>R</span></div>
+        <div>Trusted by 12,000+ members • Built for campus demo & review</div>
+      </div>
+    </div>
+    <div class="auth-side">
+      <div class="auth-sidebar-container">
+        <div class="insta-card">
+          <div class="logo-section" style="text-align:left;">
+            <div class="insta-logo">friendly.</div>
+            <div class="auth-title">Log in</div>
+            <div class="auth-desc">Enter your credentials to continue.</div>
+          </div>
+          <div class="form-section">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+            {% endfor %}{% endif %}{% endwith %}
+            <form method="POST" action="{{ url_for('login') }}">
+              {{ form.hidden_tag() }}
+              <div class="insta-input-group">{{ form.username(class="insta-form-control", placeholder="Username or email") }}</div>
+              <div class="insta-input-group">{{ form.password(class="insta-form-control", placeholder="Password") }}</div>
+              <button type="submit" class="btn-insta">Log in</button>
+              <div class="or-divider"><div class="line"></div><div class="or-text">or</div><div class="line"></div></div>
+              <a href="#" class="forgot-password">Forgot password?</a>
+            </form>
+          </div>
+        </div>
+        <div class="insta-card" style="padding:18px;"><p class="signup-text">New to friendly? <a href="{{ url_for('register') }}" class="signup-link">Create an account</a></p></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Share Moment - friendly{% endblock %}
+
+{% block content %}
+<div class="upload-container px-3">
+    <div class="container" style="max-width:780px;">
+        <div class="upload-card-modern">
+            <div class="upload-header-modern">
+                <h3><i class="fas fa-plus me-2"></i>Share Moment</h3>
+                <p class="small">Post a photo or video — scanned live for phishing links & safety.</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                {{ form.hidden_tag() }}
+
+                <!-- File Upload Area -->
+                <div class="upload-zone-modern" id="uploadZone">
+                    <div class="upload-placeholder-modern" id="uploadPlaceholder">
+                        <div class="upload-icon-wrapper">
+                            <i class="fas fa-cloud-arrow-up upload-icon"></i>
+                        </div>
+                        <h5>Drag & drop or click to upload</h5>
+                        <p>Photo or video — up to 16MB</p>
+                        <span class="browse-btn">Browse files</span>
+                        <small class="formats">JPG • JPEG • JFIF • PNG • GIF • MP4 • MOV • AVI</small>
+                    </div>
+
+                    {{ form.image(class="file-input", id="fileInput", accept="image/*,video/*", style="display:none;") }}
+
+                    <div class="file-preview-modern" id="filePreview" style="display: none;">
+                        <div class="preview-container">
+                            <img id="imagePreview" class="preview-image-modern" style="display: none;">
+                            <video id="videoPreview" class="preview-video-modern" controls style="display: none;">
+                                <source src="" type="video/mp4">
+                            </video>
+                            <div class="preview-meta">
+                                <span id="fileName" class="file-name"></span>
+                                <button type="button" class="btn btn-sm mt-2" id="changeFileBtn">
+                                    <i class="fas fa-rotate me-2"></i>Change file
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post Details -->
+                <div class="post-details-modern">
+                    <div class="form-group mb-4">
+                        <label for="caption" class="form-label small">Caption</label>
+                        {{ form.caption(class="form-control caption-input-modern", placeholder="Write a caption... URLs will be checked for phishing", rows="3") }}
+                        <div class="form-text text-end">
+                            <span id="captionCount" class="small">0</span><span class="small">/2200</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="location" class="form-label small">
+                            <i class="fas fa-location-dot me-1"></i>Location
+                        </label>
+                        {{ form.location(class="form-control glass-input", placeholder="Add location...") }}
+                    </div>
+
+                    <div class="hashtag-suggestions mb-2">
+                        <label class="form-label small">Tags</label>
+                        <div class="hashtag-pills-modern">
+                            <span class="hashtag-pill-modern" data-hashtag="phishing">#phishing</span>
+                            <span class="hashtag-pill-modern" data-hashtag="security">#security</span>
+                            <span class="hashtag-pill-modern" data-hashtag="verified">#verified</span>
+                            <span class="hashtag-pill-modern" data-hashtag="travel">#travel</span>
+                            <span class="hashtag-pill-modern" data-hashtag="photography">#photography</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-actions-modern">
+                    <a href="{{ url_for('feed') }}" class="btn btn-sm cancel-btn">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold share-btn">
+                        <i class="fas fa-paper-plane me-2"></i>Share
+                    </button>
+                </div>
+            </form>
+        </div>
+        <p class="text-center small mt-3" style="color:#f1fff3; opacity:.85;">All uploads are scanned for NSFW and phishing before publishing.</p>
+    </div>
+</div>
+
+<!-- Processing Modal -->
+<div class="modal fade" id="processingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border mb-4" role="status" style="width: 3rem; height: 3rem; color:#f8395a;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h4>Checking your post...</h4>
+                <p class="small">Scanning links for phishing and checking safety...</p>
+                <div class="progress mt-4" style="height: 6px; border-radius: 10px; background:#f1fff3; border:1px solid #f8395a;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="uploadProgressBar" style="width: 0%; background:#f8395a;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- content blocked Modal -->
+<div class="modal fade" id="nsfwBlockedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5 px-4">
+                <div class="blocked-icon mb-4">
+                    <i class="fas fa-shield-halved" style="font-size: 4rem; color:#f8395a;"></i>
+                </div>
+                <h3>Blocked for safety</h3>
+                <p class="small mb-4">This file was flagged by our safety scan.</p>
+                <div class="alert small mb-4">Restricted or suspicious content detected.</div>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary fw-bold" data-bs-dismiss="modal">Understood</button>
+                    <a href="/community-guidelines" class="btn btn-link small">View guidelines</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const filePreview = document.getElementById('filePreview');
+        const imagePreview = document.getElementById('imagePreview');
+        const videoPreview = document.getElementById('videoPreview');
+        const fileNameEl = document.getElementById('fileName');
+        const captionInput = document.querySelector('.caption-input-modern');
+        const captionCount = document.getElementById('captionCount');
+        const uploadForm = document.getElementById('uploadForm');
+
+        // Click anywhere in zone opens picker (unless preview is showing)
+        uploadZone.addEventListener('click', function (e) {
+            if (filePreview.style.display !== 'none' && filePreview.style.display !== '') return;
+            // avoid double trigger from button
+            fileInput.click();
+        });
+        uploadZone.addEventListener('dragover', function (e) { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', function (e) { e.preventDefault(); uploadZone.classList.remove('dragover'); });
+        uploadZone.addEventListener('drop', function (e) {
+            e.preventDefault(); uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFileSelect(files[0]);
+        });
+        fileInput.addEventListener('change', function () {
+            if (this.files.length > 0) handleFileSelect(this.files[0]);
+        });
+        if (captionInput && captionCount) {
+            captionInput.addEventListener('input', function () {
+                captionCount.textContent = this.value.length;
+            });
+        }
+        uploadForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!fileInput.files.length) { alert('Please select a file to upload.'); return; }
+            const processingModal = new bootstrap.Modal(document.getElementById('processingModal'));
+            processingModal.show();
+            const formData = new FormData(this);
+            const xhr = new XMLHttpRequest();
+            xhr.upload.addEventListener('progress', function (ev) {
+                if (ev.lengthComputable) {
+                    const pct = (ev.loaded / ev.total) * 100;
+                    const bar = document.getElementById('uploadProgressBar');
+                    if (bar) bar.style.width = pct + '%';
+                }
+            });
+            xhr.onload = function () {
+                processingModal.hide();
+                if (xhr.status === 200) {
+                    const url = xhr.responseURL || window.location.href;
+                    if (url.includes('/feed') || xhr.responseText.includes('redirected')) {
+                        window.location.href = '/feed';
+                    } else {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(xhr.responseText, 'text/html');
+                        const alerts = doc.querySelectorAll('.alert');
+                        if (alerts.length > 0) { alerts.forEach(a => alert(a.textContent.trim())); }
+                        else { alert('There was an error uploading your post. Please try again.'); }
+                    }
+                } else if (xhr.status === 400) {
+                    try {
+                        const r = JSON.parse(xhr.responseText);
+                        if (r.blocked && r.reason === 'nsfw' && r.show_modal) {
+                            new bootstrap.Modal(document.getElementById('nsfwBlockedModal')).show();
+                            changeFile();
+                        } else { alert(r.message || 'Upload failed. Please try again.'); }
+                    } catch (e) { alert('Upload failed. Please try again.'); }
+                } else { alert('Failed to upload post. Please try again.'); }
+            };
+            xhr.onerror = function () { processingModal.hide(); alert('Network error. Please check your connection and try again.'); };
+            xhr.open('POST', this.action || window.location.href);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.send(formData);
+        });
+        function handleFileSelect(file) {
+            if (!file) return;
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const allowedExt = ['jpg', 'jpeg', 'jfif', 'png', 'gif', 'mp4', 'mov', 'avi'];
+            if (!allowedExt.includes(ext)) { alert('Please select a valid file (JPG, JPEG, JFIF, PNG, GIF, MP4, MOV, AVI).'); return; }
+            if (file.size > 16 * 1024 * 1024) { alert('File size must be less than 16MB.'); return; }
+            const url = URL.createObjectURL(file);
+            try { const dt = new DataTransfer(); dt.items.add(file); fileInput.files = dt.files; } catch(e){}
+            uploadPlaceholder.style.display = 'none';
+            filePreview.style.display = 'block';
+            if (fileNameEl) fileNameEl.textContent = file.name + ' • ' + (file.size/1024/1024).toFixed(2) + ' MB';
+            const isImage = ['jpg','jpeg','jfif','png','gif'].includes(ext);
+            const isVideo = ['mp4','mov','avi'].includes(ext);
+            const mimeIsImage = file.type && file.type.startsWith('image/');
+            const mimeIsVideo = file.type && file.type.startsWith('video/');
+            if (isImage || mimeIsImage) {
+                imagePreview.src = url; imagePreview.style.display = 'block'; videoPreview.style.display = 'none';
+                try{ videoPreview.pause(); }catch(e){}
+            } else if (isVideo || mimeIsVideo) {
+                const src = videoPreview.querySelector('source');
+                if (src) src.src = url;
+                videoPreview.load(); videoPreview.style.display = 'block'; imagePreview.style.display = 'none';
+            } else {
+                imagePreview.src = url; imagePreview.style.display = 'block'; videoPreview.style.display = 'none';
+            }
+        }
+        function changeFile() {
+            fileInput.value = '';
+            uploadPlaceholder.style.display = 'block';
+            filePreview.style.display = 'none';
+            imagePreview.removeAttribute('src');
+            const src = videoPreview.querySelector('source');
+            if (src) src.removeAttribute('src');
+        }
+        const changeFileBtn = document.getElementById('changeFileBtn');
+        if (changeFileBtn) changeFileBtn.addEventListener('click', function(e){ e.stopPropagation(); changeFile(); });
+        document.querySelectorAll('.hashtag-pill-modern').forEach(pill => {
+            pill.addEventListener('click', function () {
+                const tag = this.getAttribute('data-hashtag');
+                const cap = document.querySelector('.caption-input-modern');
+                if (tag && cap && !cap.value.includes('#' + tag)) {
+                    cap.value = cap.value + (cap.value ? ' ' : '') + '#' + tag;
+                    cap.dispatchEvent(new Event('input'));
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .upload-container { padding-top: 96px; min-height: 100vh; padding-bottom: 80px; }
+    .upload-card-modern {
+        background: #f1fff3; border: 1.5px solid #f8395a; border-radius: 16px;
+        overflow: hidden; box-shadow: 0 8px 24px rgba(248,57,90,.2);
+    }
+    .upload-header-modern { padding: 28px; text-align: center; border-bottom: 1.5px solid #f8395a; background:#f1fff3; }
+    .upload-header-modern h3 { color:#f8395a !important; font-weight: 800; margin:0; font-size:1.4rem; }
+    .upload-header-modern h3 i { color:#f8395a !important; }
+    .upload-header-modern p { color:#f8395a !important; opacity:.75; margin:6px 0 0; font-weight:600; }
+    .upload-zone-modern { padding: 24px; background:#f1fff3; min-height: 320px; display:flex; align-items:center; justify-content:center; }
+    .upload-placeholder-modern {
+        width:100%; text-align: center; padding: 40px 24px; border: 2px dashed #f8395a; border-radius: 12px;
+        background:#fff; cursor:pointer; transition: all .18s ease;
+    }
+    .upload-placeholder-modern:hover { background:#fff0f3; border-color:#f8395a; transform: translateY(-1px); }
+    .upload-zone-modern.dragover .upload-placeholder-modern { background:#fff0f3; border-style: solid; box-shadow:0 0 0 4px rgba(248,57,90,.15); }
+    .upload-icon-wrapper {
+        width: 64px; height: 64px; background:#f1fff3; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1.5px solid #f8395a;
+    }
+    .upload-icon { font-size: 1.6rem; color:#f8395a; }
+    .upload-placeholder-modern h5 { color:#f8395a !important; font-weight: 800; margin:0 0 6px; font-size:1.05rem; }
+    .upload-placeholder-modern p { color:#f8395a !important; opacity:.7; font-weight:600; margin:0 0 16px; font-size:.9rem; }
+    .browse-btn{
+        display:inline-block; background:#f8395a; color:#f1fff3; padding:10px 24px; border-radius:999px;
+        font-weight:800; font-size:.9rem; margin-bottom:10px;
+    }
+    .formats{ display:block; color:#f8395a !important; opacity:.6; font-size:.75rem; font-weight:600; letter-spacing:.02em; }
+    .file-input{ display:none !important; }
+    .file-preview-modern { width:100%; text-align:center; }
+    .preview-image-modern, .preview-video-modern { max-width: 100%; max-height: 420px; border-radius: 12px; border:1.5px solid #f8395a; display:block; margin:0 auto; }
+    .preview-meta{ margin-top:12px; }
+    .file-name{ display:block; color:#f8395a; font-weight:600; font-size:.85rem; opacity:.8; }
+    #changeFileBtn{ background:#fff; border:1.5px solid #f8395a; color:#f8395a; border-radius:999px; padding:6px 16px; font-weight:700; }
+    #changeFileBtn:hover{ background:#f8395a; color:#f1fff3; }
+    .post-details-modern { padding: 28px; background:#f1fff3; border-top: 1.5px solid #f8395a; }
+    .post-details-modern .form-label { color:#f8395a !important; font-weight: 800 !important; font-size: 11px; letter-spacing:.08em; text-transform:uppercase; opacity:1; }
+    .caption-input-modern, .glass-input {
+        background: #fff !important; border: 1.5px solid #f8395a !important; color:#f8395a !important; border-radius: 10px !important; font-weight:600;
+    }
+    .caption-input-modern::placeholder, .glass-input::placeholder { color:rgba(248,57,90,.6) !important; }
+    .caption-input-modern:focus, .glass-input:focus { border-color:#f8395a !important; box-shadow:0 0 0 3px rgba(248,57,90,.15) !important; }
+    .hashtag-pills-modern { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hashtag-pill-modern {
+        background: #fff; border: 1.5px solid #f8395a; color:#f8395a; padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight:700; cursor: pointer;
+    }
+    .hashtag-pill-modern:hover { background:#f8395a; color:#f1fff3; }
+    .upload-actions-modern { padding: 20px 28px; background:#f1fff3; border-top:1.5px solid #f8395a; display: flex; justify-content: space-between; align-items: center; gap:12px; }
+    .cancel-btn{ background:#fff !important; border:1.5px solid #f8395a !important; color:#f8395a !important; border-radius:10px; padding:10px 22px; font-weight:700; text-decoration:none; }
+    .share-btn{ border-radius:10px; padding:10px 28px; }
+    @media (max-width: 576px) { .upload-actions-modern { flex-direction: column-reverse; } .upload-actions-modern .btn, .upload-actions-modern a{ width: 100%; text-align:center; } }
+</style>
+{% endblock %}

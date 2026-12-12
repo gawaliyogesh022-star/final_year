@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - INSTAShare{% endblock %}
+
+{% block content %}
+<div class="edit-profile-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                <div class="edit-profile-card">
+                    <div class="profile-header">
+                        <h3><i class="fas fa-user-edit me-2"></i>Edit Profile</h3>
+                        <p class="text-muted">Make changes to your profile information</p>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" id="profileForm">
+                        {{ form.hidden_tag() }}
+
+                        <!-- Profile Picture Section -->
+                        <div class="profile-picture-section">
+                            <div class="current-avatar">
+                                <img src="{{ url_for('uploaded_file', filename='profiles/' + current_user.profile_pic) }}"
+                                    alt="{{ current_user.username }}" class="profile-preview" id="profilePreview"
+                                    onerror="this.src='/static/img/default-avatar.png'">
+                                <div class="avatar-overlay"
+                                    onclick="document.getElementById('profilePicInput').click()">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Change</span>
+                                </div>
+                            </div>
+
+                            <div class="avatar-info">
+                                <h5>{{ current_user.username }}</h5>
+                                <button type="button" class="btn btn-link change-photo-btn"
+                                    onclick="document.getElementById('profilePicInput').click()">
+                                    Change profile photo
+                                </button>
+                                {{ form.profile_pic(class="d-none", id="profilePicInput", accept="image/*") }}
+                            </div>
+                        </div>
+
+                        <!-- Bio Section -->
+                        <div class="form-section">
+                            <label for="bio" class="form-label">Bio</label>
+                            {{ form.bio(class="form-control bio-textarea", placeholder="Write a little bit about
+                            yourself...", rows="4") }}
+                            <div class="form-text">
+                                <span id="bioCount">{{ current_user.bio|length if current_user.bio else 0 }}</span>/500
+                                characters
+                            </div>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <div class="form-section">
+                            <h6 class="section-title">Personal Information</h6>
+
+                            <div class="form-group mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email"
+                                    value="{{ current_user.email or '' }}" placeholder="your.email@example.com">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" placeholder="+1 (555) 123-4567">
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="website" class="form-label">Website</label>
+                                <input type="url" class="form-control" id="website"
+                                    placeholder="https://your-website.com">
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="form-section">
+                            <h6 class="section-title">Privacy</h6>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="privateAccount" {{ 'checked' if
+                                    current_user.is_private else '' }}>
+                                <label class="form-check-label" for="privateAccount">
+                                    <strong>Private Account</strong>
+                                    <div class="form-text">When your account is private, only people you approve can see
+                                        your posts and stories.</div>
+                                </label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="showActivity">
+                                <label class="form-check-label" for="showActivity">
+                                    <strong>Activity Status</strong>
+                                    <div class="form-text">Allow others to see when you were last active.</div>
+                                </label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="allowTagging" checked>
+                                <label class="form-check-label" for="allowTagging">
+                                    <strong>Allow Tagging</strong>
+                                    <div class="form-text">Let others tag you in their posts and stories.</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Account Actions -->
+                        <div class="form-section">
+                            <h6 class="section-title">Account</h6>
+
+                            <div class="account-actions">
+                                <button type="button" class="btn btn-outline-primary w-100 mb-2"
+                                    onclick="changePassword()">
+                                    <i class="fas fa-key me-1"></i>Change Password
+                                </button>
+
+                                <button type="button" class="btn btn-outline-secondary w-100 mb-2"
+                                    onclick="downloadData()">
+                                    <i class="fas fa-download me-1"></i>Download Your Data
+                                </button>
+
+                                <button type="button" class="btn btn-outline-danger w-100"
+                                    onclick="deactivateAccount()">
+                                    <i class="fas fa-user-slash me-1"></i>Temporarily Deactivate Account
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <a href="{{ url_for('profile', username=current_user.username) }}"
+                                class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            {{ form.submit(class="btn btn-primary", value="Save Changes") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="newPassword" required minlength="8">
+                        <div class="form-text">Password must be at least 8 characters long.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="savePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const bioTextarea = document.querySelector('.bio-textarea');
+        const bioCount = document.getElementById('bioCount');
+        const profilePicInput = document.getElementById('profilePicInput');
+        const profilePreview = document.getElementById('profilePreview');
+
+        // Bio character count
+        bioTextarea.addEventListener('input', function () {
+            const count = this.value.length;
+            bioCount.textContent = count;
+
+            if (count > 500) {
+                bioCount.style.color = '#dc3545';
+            } else if (count > 400) {
+                bioCount.style.color = '#fd7e14';
+            } else {
+                bioCount.style.color = '#6c757d';
+            }
+        });
+
+        // Profile picture preview
+        profilePicInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    profilePreview.src = e.target.result;
+                };
+
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // Form submission
+        document.getElementById('profileForm').addEventListener('submit', function (e) {
+            const bioLength = bioTextarea.value.length;
+            if (bioLength > 500) {
+                e.preventDefault();
+                alert('Bio must be 500 characters or less.');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = this.querySelector('input[type="submit"]');
+            submitBtn.value = 'Saving...';
+            submitBtn.disabled = true;
+        });
+    });
+
+    function changePassword() {
+        const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+        modal.show();
+    }
+
+    function savePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            alert('Please fill in all password fields.');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            alert('New passwords do not match.');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            alert('New password must be at least 8 characters long.');
+            return;
+        }
+
+        // In a real implementation, this would send a request to the server
+        fetch('/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password changed successfully!');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('changePasswordModal'));
+                    modal.hide();
+
+                    // Clear form
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    alert(data.message || 'Failed to change password.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while changing password.');
+            });
+    }
+
+    function downloadData() {
+        if (confirm('Download a copy of your InstaShare data? This may take a few minutes to prepare.')) {
+            // In a real implementation, this would initiate a data export
+            alert('Your data export has been requested. You will receive an email when it is ready for download.');
+        }
+    }
+
+    function deactivateAccount() {
+        const confirmed = confirm(
+            'Are you sure you want to temporarily deactivate your account?\n\n' +
+            'Your profile, posts, comments, and likes will be hidden until you reactivate by logging in again.'
+        );
+
+        if (confirmed) {
+            const doubleConfirm = confirm('This action will deactivate your account. Are you absolutely sure?');
+
+            if (doubleConfirm) {
+                // In a real implementation, this would deactivate the account
+                alert('Account deactivation functionality would be implemented here.');
+            }
+        }
+    }
+
+    // Auto-resize bio textarea
+    document.querySelector('.bio-textarea').addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+</script>
+
+<style>
+    .edit-profile-container {
+        padding-top: 96px; min-height: 100vh; padding-bottom: 80px;
+        background: #f8395a;
+    }
+    .edit-profile-card {
+        background: #f1fff3; border-radius: 16px; overflow: hidden;
+        border: 1.5px solid #f8395a; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .profile-header {
+        padding: 28px 24px 20px; text-align: center;
+        border-bottom: 1.5px solid #f8395a; background: #f1fff3;
+    }
+    .profile-header h3 { color: #f8395a !important; font-weight: 800; margin:0; font-size:1.5rem; }
+    .profile-header h3 i{ color:#f8395a !important; }
+    .profile-header p { color: #f8395a !important; opacity:.75; font-weight:600; margin:6px 0 0; }
+    .profile-picture-section {
+        padding: 24px; display: flex; align-items: center; gap: 20px;
+        border-bottom: 1.5px solid #f8395a; background:#f1fff3;
+    }
+    .current-avatar { position: relative; flex-shrink: 0; }
+    .profile-preview {
+        width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+        border: 3px solid #f8395a; padding: 2px; background: #fff;
+    }
+    .avatar-overlay {
+        position: absolute; inset:0; background: rgba(248,57,90,.75); border-radius: 50%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        opacity: 0; transition: all 0.2s ease; cursor: pointer; color: #f1fff3; font-size: 0.85rem; font-weight: 700;
+    }
+    .current-avatar:hover .avatar-overlay { opacity: 1; }
+    .avatar-info h5 { margin-bottom: 4px; font-weight: 800; color: #f8395a !important; }
+    .change-photo-btn { color: #f8395a !important; text-decoration: none; font-weight: 700; padding: 0; border:none; background:none; }
+    .change-photo-btn:hover { text-decoration: underline; }
+    .form-section {
+        padding: 22px 24px; border-bottom: 1.5px solid rgba(248,57,90,.2); background:#f1fff3;
+    }
+    .section-title {
+        color: #f8395a !important; font-size: 12px; font-weight: 800; margin-bottom: 16px;
+        text-transform: uppercase; letter-spacing:.1em;
+    }
+    .form-label { color: #f8395a !important; font-weight: 700; font-size:.9rem; }
+    .bio-textarea, .form-control {
+        background: #fff !important; border: 1.5px solid #f8395a !important; color: #f8395a !important;
+        border-radius: 10px !important; font-weight:600;
+    }
+    .bio-textarea::placeholder, .form-control::placeholder { color: rgba(248,57,90,.6) !important; }
+    .bio-textarea:focus, .form-control:focus {
+        border-color: #f8395a !important; box-shadow: 0 0 0 3px rgba(248,57,90,.15) !important;
+        background:#fff !important; color:#f8395a !important;
+    }
+    .form-text{ color:#f8395a !important; opacity:.7; font-weight:600; }
+    .form-check-label { cursor: pointer; color: #f8395a !important; font-weight:600; }
+    .form-check-label .form-text { color: #f8395a !important; opacity:.7; font-size: 0.85rem; }
+    .form-check-input { background-color: #fff !important; border: 1.5px solid #f8395a !important; }
+    .form-check-input:checked { background-color: #f8395a !important; border-color: #f8395a !important; }
+    .form-check-input:focus { box-shadow: 0 0 0 3px rgba(248,57,90,.2) !important; }
+    .account-actions { display: flex; flex-direction: column; gap: 10px; }
+    .form-actions {
+        padding: 20px 24px; background: #f1fff3; display: flex; justify-content: space-between;
+        align-items: center; gap: 12px; border-top: 1.5px solid #f8395a;
+    }
+    .form-actions .btn { min-width: 130px; border-radius: 10px; font-weight:700; }
+    .form-actions .btn-primary, .btn-primary{ background:#f8395a !important; border-color:#f8395a !important; color:#f1fff3 !important; }
+    .form-actions .btn-outline-secondary, .btn-outline-secondary{ background:#fff !important; border:1.5px solid #f8395a !important; color:#f8395a !important; }
+    .btn-outline-danger{ color:#f8395a !important; border:1.5px solid #f8395a !important; background:#fff !important; }
+    .btn-outline-danger:hover{ background:#f8395a !important; color:#f1fff3 !important; }
+    .btn-outline-primary{ color:#f8395a !important; border-color:#f8395a !important; background:#fff !important; }
+    @media (max-width: 768px) {
+        .edit-profile-container { padding-top: 80px; }
+        .edit-profile-card { margin: 0 12px; }
+        .profile-picture-section { flex-direction: column; text-align: center; gap: 12px; }
+        .form-section { padding: 18px 16px; }
+        .form-actions { flex-direction: column; }
+        .form-actions .btn { width: 100%; }
+    }
+    .modal-content { background: #f1fff3 !important; border: 1.5px solid #f8395a !important; }
+    .modal-content *{ color:#f8395a !important; }
+    .modal-header{ border-bottom:1.5px solid #f8395a !important; }
+    .modal-footer{ border-top:1.5px solid #f8395a !important; }
+    .modal-content .form-control{ background:#fff !important; }
+</style>
+{% endblock %}

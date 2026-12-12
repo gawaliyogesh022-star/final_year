@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Post by {{ post.author.username }} - friendly{% endblock %}
+{% block content %}
+<div style="background:#f8395a; min-height:100vh; padding:96px 16px 80px;">
+<div class="container" style="max-width:900px;">
+  <a href="{{ url_for('feed') }}" class="btn btn-sm mb-3" style="background:#f1fff3;color:#f8395a;border:1.5px solid #f8395a;font-weight:700;"><i class="fas fa-arrow-left me-2"></i>Back to feed</a>
+  <div style="background:#f1fff3;border:1.5px solid #f8395a;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15);">
+    <div class="row g-0">
+      <div class="col-md-7" style="background:#fff;display:flex;align-items:center;justify-content:center;min-height:400px;">
+        {% if post.image_filename.lower().endswith(('.mp4','.mov','.avi')) %}
+        <video controls style="width:100%;max-height:600px;"><source src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}" type="video/mp4"></video>
+        {% else %}
+        <img src="{{ url_for('uploaded_file', filename='posts/' + post.image_filename) }}" alt="Post" style="width:100%;max-height:600px;object-fit:contain;display:block;">
+        {% endif %}
+      </div>
+      <div class="col-md-5" style="display:flex;flex-direction:column; border-left:1.5px solid #f8395a;">
+        <div style="padding:16px;border-bottom:1.5px solid #f8395a;display:flex;align-items:center;gap:12px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:#f8395a;color:#f1fff3;display:flex;align-items:center;justify-content:center;font-weight:800;">{{ post.author.username[0].upper() }}</div>
+          <div>
+            <a href="{{ url_for('profile', username=post.author.username) }}" style="font-weight:800;color:#f8395a;text-decoration:none;">{{ post.author.username }}</a>
+            {% if post.location %}<div style="font-size:.82rem;color:#f8395a;opacity:.7;"><i class="fas fa-location-dot me-1"></i>{{ post.location }}</div>{% endif %}
+          </div>
+          <div class="ms-auto">
+            {% if post.author == current_user %}
+            <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" onsubmit="return confirm('Delete this post?')">
+              <button class="btn btn-sm" style="border:1.5px solid #f8395a;color:#f8395a;background:#fff;font-weight:700;">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        <div style="padding:16px;flex:1;overflow-y:auto;max-height:320px;">
+          {% if post.caption %}<p style="color:#f8395a;font-weight:500;"><strong>{{ post.author.username }}</strong> {{ post.caption }}</p>{% endif %}
+          <div style="margin-top:12px;">
+            {% for c in comments %}
+            <div style="margin-bottom:10px;font-size:.9rem;"><span style="font-weight:800;color:#f8395a;">{{ c.author.username }}</span> <span style="color:#f8395a;">{{ c.content }}</span> <span style="font-size:.75rem;color:rgba(248,57,90,.6);">{{ c.timestamp.strftime('%H:%M') }}</span></div>
+            {% else %}
+            <p style="color:rgba(248,57,90,.6);font-size:.9rem;">No comments yet. Be the first.</p>
+            {% endfor %}
+          </div>
+        </div>
+        <div style="padding:12px 16px;border-top:1.5px solid #f8395a;display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-sm" style="border:1.5px solid #f8395a;color:#f8395a;background:{% if has_liked %}#f8395a;color:#f1fff3{% else %}#fff{% endif %};border-radius:8px;" onclick="fetch('/like/{{ post.id }}',{method:'POST'}).then(r=>r.json()).then(d=>location.reload())"><i class="{% if has_liked %}fas{% else %}far{% endif %} fa-heart me-1"></i> {{ post.likes_count() }}</button>
+          <button class="btn btn-sm" style="border:1.5px solid #f8395a;color:#f8395a;background:{% if has_saved %}#f8395a;color:#f1fff3{% else %}#fff{% endif %};border-radius:8px;" onclick="fetch('/save/{{ post.id }}',{method:'POST'}).then(r=>r.json()).then(d=>location.reload())"><i class="{% if has_saved %}fas{% else %}far{% endif %} fa-bookmark"></i></button>
+          <span style="margin-left:auto;font-size:.82rem;color:rgba(248,57,90,.7);">{{ post.timestamp.strftime('%b %d, %Y') }}</span>
+        </div>
+        <div style="padding:10px 16px;border-top:1.5px solid #f8395a;">
+          <form onsubmit="event.preventDefault(); const c=this.querySelector('input').value; fetch('/comment/{{ post.id }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:c})}).then(r=>r.json()).then(d=>{ if(d.success) location.reload(); else alert(d.error||'Failed'); });">
+            <div class="input-group">
+              <input class="form-control" placeholder="Add a comment..." style="background:#fff !important;border:1.5px solid #f8395a !important;color:#f8395a !important;border-radius:999px !important;" required>
+              <button class="btn" style="background:#f8395a;color:#f1fff3;border-radius:999px;margin-left:8px;font-weight:700;">Post</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+/* friendly — auth DUOTONE: bg #f8395a, content #f1fff3. Mint-card text uses #f8395a for contrast. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+.insta-body-modern {
+  background: #f8395a !important; background-image: none !important;
+  color: #f1fff3; font-family: 'Inter', sans-serif;
+  min-height: calc(100vh - 68px); display: flex; padding: 0;
+}
+.bg-blob { display: none !important; }
+.insta-layout {
+  display: grid; grid-template-columns: 1fr 1fr;
+  width: 100%; max-width: 1440px; margin: 0 auto;
+  min-height: calc(100vh - 68px);
+}
+.auth-showcase {
+  padding: 88px 72px; display: flex; flex-direction: column; justify-content: center;
+  background: #f8395a !important; border-right: 1px solid rgba(241,255,243,.4);
+}
+.auth-showcase::before { display: none; }
+.auth-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: #f1fff3 !important; margin-bottom: 24px;
+}
+.auth-eyebrow::before { content:''; width:8px; height:8px; border-radius:50%; background:#f1fff3; }
+.auth-showcase h2 {
+  font-size: clamp(3rem,4.5vw,4.5rem); font-weight: 800; line-height: 1.02;
+  letter-spacing: -.045em; margin: 0 0 20px; color: #f1fff3 !important;
+}
+.auth-sub { font-size: 1.15rem; line-height: 1.6; color: #f1fff3 !important; max-width: 46ch; margin-bottom: 36px; }
+.auth-points { list-style:none; margin:0 0 40px; padding:0; display:flex; flex-direction:column; gap:16px; }
+.auth-points li { display:flex; gap:12px; align-items:flex-start; font-size:1rem; color:#f1fff3 !important; font-weight:600; }
+.auth-points li span { display:block; font-size:.95rem; opacity:.9; font-weight:400; }
+.check {
+  flex:0 0 24px; width:24px; height:24px; border-radius:50%;
+  background:#f1fff3 !important; color:#f8395a !important;
+  font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:2px;
+}
+.auth-trust { display:flex; align-items:center; gap:12px; padding-top:28px; border-top:1px solid rgba(241,255,243,.4); font-size:.9rem; font-weight:600; color:#f1fff3 !important; }
+.avatars { display:flex; }
+.avatars span {
+  width:32px; height:32px; border-radius:50%; background:#f1fff3 !important; color:#f8395a !important;
+  font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  border:2px solid #f8395a; margin-left:-8px;
+}
+.avatars span:first-child { margin-left:0; }
+.phones-container, .css-phone-frame { display:none !important; }
+.auth-side { display:flex; flex-direction:column; justify-content:center; padding:88px 72px; background:#f8395a !important; }
+.auth-sidebar-container, .register-card { max-width:440px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+.insta-card {
+  background:#f1fff3 !important; border:1.5px solid #f8395a !important; border-radius:12px;
+  padding:40px; box-shadow:0 4px 14px rgba(248,57,90,.25) !important;
+}
+.insta-card * { border-color: rgba(248,57,90,.3) !important; }
+.insta-card .insta-logo { font-size:1.75rem !important; font-weight:800 !important; letter-spacing:-.04em !important; color:#f8395a !important; -webkit-text-fill-color:#f8395a !important; }
+.insta-card .insta-logo::after { display:none; }
+.auth-title { font-size:1.5rem; font-weight:800; margin:0 0 6px; color:#f8395a !important; }
+.auth-desc { font-size:.95rem; font-weight:500; margin-bottom:24px; color:rgba(248,57,90,.75) !important; }
+.form-section form { text-align:left; }
+.insta-form-control, .insta-card .form-control {
+  width:100%; background:#f1fff3 !important; border:1.5px solid #f8395a !important;
+  color:#f8395a !important; border-radius:8px !important; padding:13px 14px !important; font-size:1rem !important; font-weight:600 !important; box-shadow:none !important;
+}
+.insta-form-control:focus, .insta-card .form-control:focus { border-color:#f8395a !important; box-shadow:0 0 0 3px rgba(248,57,90,.2) !important; outline:none; }
+.insta-form-control::placeholder { color:rgba(248,57,90,.6) !important; opacity:1 !important; }
+.insta-input-group { margin-bottom:12px; }
+.btn-insta {
+  width:100%; background:#f8395a !important; border:1px solid #f8395a !important;
+  color:#f1fff3 !important; border-radius:8px !important; padding:13px !important; font-weight:700 !important; font-size:1rem !important;
+}
+.or-divider { display:flex; align-items:center; gap:12px; margin:20px 0 12px; }
+.or-divider .line { height:1px; background:rgba(248,57,90,.3); flex:1; }
+.or-text { font-size:.8rem; font-weight:600; color:rgba(248,57,90,.7) !important; }
+.forgot-password { display:block; text-align:center; font-size:.9rem; font-weight:600; color:#f8395a !important; }
+.signup-text { font-size:.92rem; font-weight:500; margin:0; text-align:center; color:#f8395a !important; }
+.signup-link { font-weight:800; color:#f8395a !important; text-decoration: underline; }
+.project-card{
+  background:#f1fff3 !important; border:1.5px solid #f1fff3 !important; border-radius:14px;
+  padding:22px 24px; margin-top:8px; margin-bottom:10px;
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+.project-card .proj-label{
+  font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:#f8395a !important; margin-bottom:8px;
+}
+.project-card h3{
+  font-size:1.15rem; font-weight:800; letter-spacing:-.02em; color:#f8395a !important; margin:0 0 8px;
+}
+.project-card p{
+  font-size:.92rem; line-height:1.5; color:#f8395a !important; opacity:.85; margin:0 0 16px;
+}
+.project-card .proj-stats{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:12px; border-top:1px solid rgba(248,57,90,.2); padding-top:14px;
+}
+.project-card .proj-stats div{ text-align:center; }
+.project-card .proj-stats strong{ display:block; font-size:1.25rem; font-weight:800; color:#f8395a !important; line-height:1; }
+.project-card .proj-stats span{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#f8395a !important; opacity:.7; }
+.paperclip, .scribble-arrow { display:none !important; }
+@media (max-width:960px) {
+  .insta-layout { grid-template-columns:1fr; }
+  .auth-showcase { border-right:none; border-bottom:1px solid rgba(241,255,243,.4); padding:48px 24px; }
+  .auth-side { padding:40px 20px 56px; }
+}
